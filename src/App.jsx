@@ -1,3 +1,4 @@
+import BookingProvider from './components/booking/BookingProvider'
 import HeroSection from './components/hero/HeroSection'
 import AboutSection from './components/sections/AboutSection'
 import AmenitiesSection from './components/sections/AmenitiesSection'
@@ -9,16 +10,18 @@ import TestimonialsSection from './components/sections/TestimonialsSection'
 
 function App() {
   return (
-    <main className="min-h-screen overflow-x-clip bg-cream">
-      <HeroSection />
-      <OurStaySection />
-      <AmenitiesSection />
-      <AboutSection />
-      <GallerySection />
-      <TestimonialsSection />
-      <CtaSection />
-      <Footer />
-    </main>
+    <BookingProvider>
+      <main className="min-h-screen overflow-x-clip bg-cream">
+        <HeroSection />
+        <OurStaySection />
+        <AmenitiesSection />
+        <AboutSection />
+        <GallerySection />
+        <TestimonialsSection />
+        <CtaSection />
+        <Footer />
+      </main>
+    </BookingProvider>
   )
 }
 

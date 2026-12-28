@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatGuestsSummary } from '../../utils/guests'
+import { useBooking } from '../../context/booking-context'
 import GuestsPopover from './GuestsPopover'
 import { ArrowRightIcon, CalendarIcon } from './Icons'
 
@@ -14,14 +14,34 @@ function formatShortDate(iso) {
 }
 
 export default function HeroBookingBar({ onSubmit }) {
+  const { openBooking } = useBooking()
   const [activeTab, setActiveTab] = useState('book')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState({ adults: 2, children: 0 })
   const [feedback, setFeedback] = useState(null)
 
+  const showFeedback = (message, tone = 'info') => {
+    setFeedback({ message, tone })
+    window.clearTimeout(window.__joysstayToastTimer)
+    window.__joysstayToastTimer = window.setTimeout(
+      () => setFeedback(null),
+      3600,
+    )
+  }
+
   const handleAction = (e) => {
     e.preventDefault()
+
+    if (!checkIn || !checkOut) {
+      showFeedback('Please select your check-in and check-out dates.', 'error')
+      return
+    }
+    if (checkOut <= checkIn) {
+      showFeedback('Check-out must be after check-in.', 'error')
+      return
+    }
+
     const payload = {
       mode: activeTab,
       checkIn,
@@ -29,20 +49,9 @@ export default function HeroBookingBar({ onSubmit }) {
       ...guests,
     }
     onSubmit?.(payload)
-
-    const guestLabel = formatGuestsSummary(guests)
-    const summary =
-      checkIn && checkOut
-          ? `${formatShortDate(checkIn)} – ${formatShortDate(checkOut)} · ${guestLabel}`
-          : `${guestLabel} · Select dates to confirm`
-
-    setFeedback(
-      activeTab === 'book'
-        ? `Ready to book: ${summary}`
-        : `Checking availability for ${summary}`,
-    )
+    setFeedback(null)
     window.clearTimeout(window.__joysstayToastTimer)
-    window.__joysstayToastTimer = window.setTimeout(() => setFeedback(null), 3600)
+    openBooking({ checkIn, checkOut, guests })
   }
 
   return (
@@ -145,11 +154,19 @@ export default function HeroBookingBar({ onSubmit }) {
       {/* Lightweight feedback pill */}
       {feedback && (
         <div
-          role="status"
-          className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-sage/30 bg-forest/92 px-4 py-1.5 text-[12.5px] font-medium text-sage shadow-lg backdrop-blur-md"
+          role={feedback.tone === 'error' ? 'alert' : 'status'}
+          className={`mt-2.5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[12.5px] font-medium shadow-lg backdrop-blur-md ${
+            feedback.tone === 'error'
+              ? 'border-[#fda29b]/40 bg-[#7a271a]/92 text-[#fee4e2]'
+              : 'border-sage/30 bg-forest/92 text-sage'
+          }`}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-          <span>{feedback}</span>
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              feedback.tone === 'error' ? 'bg-[#fda29b]' : 'bg-sage'
+            }`}
+          />
+          <span>{feedback.message}</span>
         </div>
       )}
     </div>

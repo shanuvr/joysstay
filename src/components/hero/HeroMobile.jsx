@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBooking } from '../../context/booking-context'
 import GuestsPopover from './GuestsPopover'
 import {
   ArrowLeftIcon,
@@ -15,6 +16,13 @@ import Sprig from './Sprig'
 const W = 390
 const H = 448
 const SLIDES = ['/pictures/room1.png', '/pictures/hero_joysstay.jpg', '/pictures/room2.png']
+const MOBILE_NAV_LINKS = [
+  { label: 'Home', href: '#home' },
+  { label: 'Rooms', href: '#rooms' },
+  { label: 'Amenities', href: '#amenities' },
+  { label: 'Gallery', href: '#gallery' },
+  { label: 'About', href: '#about' },
+]
 const PHOTO =
   'M202,76 L342,64 Q378,62 372,96 L350,238 Q344,268 312,264 L172,242 Q148,238 152,214 L178,100 Q182,78 202,76 Z'
 const at = (left, top, extra) => ({ position: 'absolute', left, top, ...extra })
@@ -42,14 +50,17 @@ function DateField({ label, value, min, onChange }) {
 }
 
 export default function HeroMobile() {
+  const { openBooking } = useBooking()
   const box = useRef(null)
   const [scale, setScale] = useState(1)
   const [active, setActive] = useState(0)
   const [menu, setMenu] = useState(false)
+  const [activeLink, setActiveLink] = useState('Home')
   const [tab, setTab] = useState('Book Your Stay')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState({ adults: 2, children: 0 })
+  const [bookingError, setBookingError] = useState('')
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / W))
@@ -57,7 +68,39 @@ export default function HeroMobile() {
     return () => observer.disconnect()
   }, [])
 
+  useEffect(() => {
+    if (!menu) return undefined
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setMenu(false)
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menu])
+
   const go = (step) => setActive((i) => (i + step + SLIDES.length) % SLIDES.length)
+
+  const handleMobileNav = (label) => {
+    setActiveLink(label)
+    setMenu(false)
+  }
+
+  const handleBook = () => {
+    if (!checkIn || !checkOut) {
+      setBookingError('Select check-in & check-out dates')
+      return
+    }
+    if (checkOut <= checkIn) {
+      setBookingError('Check-out must be after check-in')
+      return
+    }
+    setBookingError('')
+    openBooking({ checkIn, checkOut, guests })
+  }
 
   return (
     <section id="home" className="w-full overflow-hidden bg-cream">
@@ -101,44 +144,6 @@ export default function HeroMobile() {
             </g>
             <Sprig x={410} y={8} angle={160} size={0.58} />
           </svg>
-
-          {/* Header */}
-          <a href="#home" style={at(20, 18)} className="flex items-center gap-1.5 text-[21px] font-bold text-white">
-            <JoysStayLogo className="h-[26px] w-[30px] text-[#e8ce9c]" />
-            <span>JoysStay</span>
-          </a>
-          <a
-            href="#contact"
-            aria-label="Contact us"
-            style={at(298, 17, { width: 36, height: 36 })}
-            className="flex items-center justify-center rounded-full bg-white text-forest shadow-sm"
-          >
-            <PhoneIcon className="h-4 w-4" />
-          </a>
-          <button
-            type="button"
-            aria-label="Menu"
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
-            style={at(342, 17, { width: 36, height: 36 })}
-            className="flex cursor-pointer items-center justify-center rounded-full bg-[#102c44] text-white shadow-sm"
-          >
-            {menu ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
-          </button>
-          {menu && (
-            <nav style={at(238, 62, { width: 140 })} className="z-20 flex flex-col rounded-2xl bg-white p-2 text-[14px] shadow-xl">
-              {['Home', 'Rooms', 'Amenities', 'Gallery', 'About'].map((l) => (
-                <a
-                  key={l}
-                  href={`#${l.toLowerCase()}`}
-                  onClick={() => setMenu(false)}
-                  className="rounded-xl px-3 py-2 hover:bg-forest/5"
-                >
-                  {l}
-                </a>
-              ))}
-            </nav>
-          )}
 
           {/* Hero Copy */}
           <p style={at(20, 78)} className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#e2c693]">
@@ -206,19 +211,170 @@ export default function HeroMobile() {
               ))}
             </div>
             <div className="flex h-[46px] items-center rounded-full bg-[#fbf9f5] py-1 pl-1 pr-1 text-[#16202a]">
-              <DateField label="Check In" value={checkIn} onChange={setCheckIn} />
-              <DateField label="Check Out" value={checkOut} min={checkIn} onChange={setCheckOut} />
+              <DateField
+                label="Check In"
+                value={checkIn}
+                onChange={(value) => {
+                  setCheckIn(value)
+                  setBookingError('')
+                }}
+              />
+              <DateField
+                label="Check Out"
+                value={checkOut}
+                min={checkIn}
+                onChange={(value) => {
+                  setCheckOut(value)
+                  setBookingError('')
+                }}
+              />
               <GuestsPopover value={guests} onChange={setGuests} compact />
-              <a
-                href="#rooms"
-                className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#1a4468] px-3 py-2.5 text-[9.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#12324d]"
+              <button
+                type="button"
+                onClick={handleBook}
+                className="flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-[#1a4468] px-3 py-2.5 text-[9.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#12324d]"
               >
                 {tab === 'Book Your Stay' ? 'Book Room' : 'Check Now'}
-              </a>
+              </button>
             </div>
           </div>
+          {bookingError && (
+            <p
+              role="alert"
+              style={at(10, 416, { width: 370 })}
+              className="z-30 rounded-full bg-[#7a271a]/90 px-2 py-1 text-center text-[9px] font-semibold leading-tight text-[#fee4e2]"
+            >
+              {bookingError}
+            </p>
+          )}
         </div>
       </div>
+
+      <header className="absolute inset-x-0 top-0 z-40">
+        <div className="mx-auto flex max-w-[560px] items-center justify-between px-4 pt-4 sm:px-6">
+          <a
+            href="#home"
+            aria-label="JoysStay home"
+            onClick={() => setActiveLink('Home')}
+            className="flex items-center gap-1.5 text-white"
+          >
+            <JoysStayLogo className="h-7 w-8 text-[#e8ce9c]" />
+            <span className="text-[21px] font-bold tracking-[-0.02em]">
+              JoysStay
+            </span>
+          </a>
+          <div className="flex items-center gap-2">
+            <a
+              href="#contact"
+              aria-label="Contact us"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/95 text-forest shadow-sm backdrop-blur-sm transition hover:bg-white"
+            >
+              <PhoneIcon className="h-4 w-4" />
+            </a>
+            <button
+              type="button"
+              aria-label={menu ? 'Close menu' : 'Open menu'}
+              aria-expanded={menu}
+              aria-controls="mobile-nav-menu"
+              onClick={() => setMenu((open) => !open)}
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition ${
+                menu
+                  ? 'border-white/60 bg-white text-forest'
+                  : 'border-white/15 bg-[#102c44]/90 text-white'
+              }`}
+            >
+              {menu ? (
+                <CloseIcon className="h-4 w-4" />
+              ) : (
+                <MenuIcon className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menu && (
+        <>
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMenu(false)}
+            className="fixed inset-0 z-40 cursor-default bg-[#071827]/60 backdrop-blur-sm"
+          />
+          <nav
+            id="mobile-nav-menu"
+            aria-label="Mobile navigation"
+            className="fixed inset-x-0 top-0 z-50 mx-auto max-h-[calc(100dvh-16px)] w-full max-w-[560px] overflow-y-auto rounded-b-[28px] border-b border-forest/10 bg-[#fbf9f5] px-4 pb-5 pt-4 shadow-[0_24px_60px_rgba(4,16,28,0.3)] sm:inset-x-3 sm:top-3 sm:rounded-[28px] sm:border"
+          >
+            <div className="flex items-center justify-between">
+              <a
+                href="#home"
+                onClick={() => handleMobileNav('Home')}
+                className="flex items-center gap-2 text-forest"
+              >
+                <JoysStayLogo className="h-8 w-9 text-[#c9a35f]" />
+                <span className="text-[22px] font-bold tracking-[-0.02em]">
+                  JoysStay
+                </span>
+              </a>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMenu(false)}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white text-ink-muted shadow-sm transition hover:border-[#0e283e]/25 hover:text-ink"
+              >
+                <CloseIcon className="h-[18px] w-[18px]" />
+              </button>
+            </div>
+
+            <div className="mt-5 grid gap-1">
+              {MOBILE_NAV_LINKS.map((item) => {
+                const isActive = activeLink === item.label
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => handleMobileNav(item.label)}
+                    className={`flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-forest text-white'
+                        : 'text-ink hover:bg-forest/5'
+                    }`}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#e8ce9c]" />
+                    )}
+                  </a>
+                )
+              })}
+            </div>
+
+            <div className="mt-4 grid gap-2.5 border-t border-forest/10 pt-4">
+              <a
+                href="#contact"
+                onClick={() => setMenu(false)}
+                className="flex items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-5 py-3 text-[13.5px] font-semibold text-forest transition hover:border-forest/40 hover:bg-forest/5"
+              >
+                <PhoneIcon className="h-4 w-4" />
+                Contact Us
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenu(false)
+                  openBooking()
+                }}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(14,40,62,0.22)] transition hover:bg-forest-deep active:scale-[0.99]"
+              >
+                Book Room
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            </div>
+          </nav>
+        </>
+      )}
     </section>
   )
 }

@@ -1,6 +1,9 @@
+import { useBooking } from '../../context/booking-context'
 import { ArrowRightIcon } from '../hero/Icons'
 
 export default function CtaSection() {
+  const { openBooking } = useBooking()
+
   return (
     <section className="w-full bg-cream pb-9 pt-4 sm:pb-11 sm:pt-5 lg:pb-12 lg:pt-6">
       <div className="mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
@@ -33,13 +36,14 @@ export default function CtaSection() {
               </p>
             </div>
 
-            <a
-              href="#hero-booking-anchor"
-              className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-[#e8ce9c] px-5 py-2.5 text-[13px] font-semibold text-[#0d2235] shadow-[0_8px_20px_rgba(9,24,38,0.28)] transition-all duration-200 hover:bg-[#f2deb6] active:scale-[0.98] sm:px-6 sm:py-2.5 sm:text-[13.5px] lg:px-7 lg:py-3"
+            <button
+              type="button"
+              onClick={() => openBooking({})}
+              className="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#e8ce9c] px-5 py-2.5 text-[13px] font-semibold text-[#0d2235] shadow-[0_8px_20px_rgba(9,24,38,0.28)] transition-all duration-200 hover:bg-[#f2deb6] active:scale-[0.98] sm:px-6 sm:py-2.5 sm:text-[13.5px] lg:px-7 lg:py-3"
             >
               <span>Book Room Now</span>
               <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </a>
+            </button>
           </div>
         </div>
       </div>
