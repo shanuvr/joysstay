@@ -153,7 +153,7 @@ export default function ContactSection() {
               </div>
 
               <div className="relative z-10 flex h-full flex-col">
-                <div className="relative ml-auto h-[140px] w-[88%] max-w-[460px] overflow-hidden rounded-[16px] border border-white/90 bg-[#dfe7ef] shadow-[0_14px_30px_rgba(10,31,50,0.15)] sm:h-[170px] sm:rounded-[18px] lg:h-[190px]">
+                <div className="relative ml-auto aspect-square w-[56%] max-w-[270px] overflow-hidden rounded-[16px] border border-white/90 bg-[#dfe7ef] shadow-[0_14px_30px_rgba(10,31,50,0.15)] sm:rounded-[18px]">
                   <iframe
                     title="JoysStay Thrissur Location Map"
                     src={MAPS_EMBED_URL}
