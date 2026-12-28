@@ -6,9 +6,9 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   BedIcon,
+  HeartIcon,
   JoysStayLogo,
-  LeafIcon,
-  MountainIcon,
+  MapPinIcon,
   PhoneIcon,
 } from './Icons'
 
@@ -22,9 +22,9 @@ const PHOTO =
   'M775,117 L1070,84 Q1096,81 1105,101 L1119,128 Q1129,149 1156,146 L1418,125 Q1455,123 1448,166 L1345,540 C1322,600 1225,646 1145,646 L698,560 Q636,542 645,480 L727,166 Q739,124 775,117 Z'
 
 const FEATURES = [
-  { label: 'Serene Location', Icon: LeafIcon, x: 101 },
+  { label: 'Prime Location', Icon: MapPinIcon, x: 101 },
   { label: 'Cozy Rooms', Icon: BedIcon, x: 289 },
-  { label: 'Nature Views', Icon: MountainIcon, x: 452 },
+  { label: 'Warm Service', Icon: HeartIcon, x: 452 },
 ]
 
 const LINKS = [
@@ -144,10 +144,10 @@ function HeroDesktop() {
         <h1 style={at(101, 166)} className="whitespace-nowrap font-display text-[64px] font-medium leading-[65px] text-white">
           A Peaceful
           <br />
-          Escape in <span className="text-sage">Nature</span>
+          Stay in <span className="text-sage">Comfort</span>
         </h1>
         <p style={at(101, 309, { width: 400 })} className="text-[19px] leading-[27px] text-white/88">
-          A cozy homestay where modern comfort meets the calm of nature.
+          A cozy homestay where thoughtful design meets genuine warm hospitality.
         </p>
 
         {FEATURES.map(({ label, Icon, x }) => (

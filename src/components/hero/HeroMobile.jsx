@@ -152,12 +152,12 @@ export default function HeroMobile() {
           <h1 style={at(20, 98)} className="whitespace-nowrap font-display text-[30px] font-medium leading-[33px] text-white">
             A Peaceful
             <br />
-            Escape in
+            Stay in
             <br />
-            <span className="text-sage">Nature</span>
+            <span className="text-sage">Comfort</span>
           </h1>
           <p style={at(20, 208, { width: 132 })} className="text-[11px] leading-[16.5px] text-white/88">
-            A cozy homestay where modern comfort meets the calm of nature.
+            A cozy homestay where thoughtful design meets genuine warm hospitality.
           </p>
 
           {/* Slider Arrows & Counter */}
