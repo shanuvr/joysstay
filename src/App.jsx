@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import AdminLogin from './components/admin/AdminLogin'
+import AdminDashboardPage from './admin/AdminDashboardPage'
+import AdminLogin from './admin/AdminLogin'
 import HomePage from './pages/HomePage'
 
 function App() {
@@ -7,6 +8,7 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/admin" element={<AdminLogin />} />
+      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
