@@ -62,17 +62,22 @@ function HeroDesktop() {
             <clipPath id="hero-photo">
               <path d={PHOTO} />
             </clipPath>
+            <linearGradient id="twilight-wave" x1="0%" y1="0%" x2="88%" y2="100%">
+              <stop offset="0%" stopColor="#173e5e" />
+              <stop offset="52%" stopColor="#102c44" />
+              <stop offset="100%" stopColor="#0a1f32" />
+            </linearGradient>
           </defs>
 
-          {/* blue wave */}
+          {/* twilight blue wave */}
           <path
-            fill="#122338"
+            fill="url(#twilight-wave)"
             d="M0,0 H416 C438,48 455,95 505,115 C590,148 690,165 706,245 C715,330 660,420 668,480 L720,610 C640,665 420,700 240,694 C140,690 60,675 0,655 Z"
           />
 
-          {/* soft mist-blue layers */}
-          <path fill="#D6DFEE" d="M1095,136 L1112,118 L1374,93 Q1408,90 1405,126 L1400,200 L1150,200 Z" />
-          <path fill="#C4D0E5" d="M1400,208 L1448,209 Q1486,212 1478,248 L1386,550 Q1368,598 1305,601 L1190,610 L1200,400 Z" />
+          {/* soft mist-stone layers */}
+          <path fill="#DDE2EC" d="M1095,136 L1112,118 L1374,93 Q1408,90 1405,126 L1400,200 L1150,200 Z" />
+          <path fill="#CBD3E2" d="M1400,208 L1448,209 Q1486,212 1478,248 L1386,550 Q1368,598 1305,601 L1190,610 L1200,400 Z" />
 
           {/* photo */}
           <g clipPath="url(#hero-photo)">
@@ -96,14 +101,14 @@ function HeroDesktop() {
 
         {/* navbar */}
         <a href="#home" style={at(101, 18)} className="flex items-center gap-2 text-white">
-          <JoysStayLogo className="h-[42px] w-[48px] text-[#cfe3f8]" />
+          <JoysStayLogo className="h-[42px] w-[48px] text-[#e8ce9c]" />
           <span className="text-[33px] font-bold leading-none">JoysStay</span>
         </a>
 
         <a
           href="#home"
           style={at(544, 19, { width: 77, height: 36 })}
-          className="flex items-center justify-center rounded-full bg-[#122338] text-[14px] font-semibold text-white"
+          className="flex items-center justify-center rounded-full bg-[#102c44] text-[14px] font-semibold text-white"
         >
           Home
         </a>
@@ -133,7 +138,7 @@ function HeroDesktop() {
         </a>
 
         {/* copy */}
-        <p style={at(101, 134)} className="text-[13px] font-semibold uppercase leading-[18px] tracking-[0.24em] text-[#cfe3f8]">
+        <p style={at(101, 134)} className="text-[13px] font-semibold uppercase leading-[18px] tracking-[0.24em] text-[#e2c693]">
           Boutique Homestay
         </p>
         <h1 style={at(101, 166)} className="whitespace-nowrap font-display text-[64px] font-medium leading-[65px] text-white">
@@ -141,13 +146,13 @@ function HeroDesktop() {
           <br />
           Escape in <span className="text-sage">Nature</span>
         </h1>
-        <p style={at(101, 309, { width: 400 })} className="text-[19px] leading-[27px] text-white/90">
+        <p style={at(101, 309, { width: 400 })} className="text-[19px] leading-[27px] text-white/88">
           A cozy homestay where modern comfort meets the calm of nature.
         </p>
 
         {FEATURES.map(({ label, Icon, x }) => (
           <div key={label} style={at(x, 389)} className="flex items-center gap-3 whitespace-nowrap">
-            <span className="flex h-[46px] w-[46px] items-center justify-center rounded-xl bg-[#1f3a59] text-sage">
+            <span className="flex h-[46px] w-[46px] items-center justify-center rounded-xl border border-sage/20 bg-[#1a3b57] text-sage">
               <Icon className="h-[22px] w-[22px]" />
             </span>
             <span className="text-[14px] font-semibold text-white">{label}</span>
@@ -156,8 +161,8 @@ function HeroDesktop() {
 
         {/* slider controls */}
         {[
-          ['Next slide', 1, ArrowRightIcon, 359, 'bg-[#122338] text-white'],
-          ['Previous slide', -1, ArrowLeftIcon, 418, 'border border-black/20 bg-white/80 text-ink'],
+          ['Next slide', 1, ArrowRightIcon, 359, 'bg-[#102c44] text-white'],
+          ['Previous slide', -1, ArrowLeftIcon, 418, 'border border-black/15 bg-white/90 text-ink'],
         ].map(([label, step, Icon, top, look]) => (
           <button
             key={label}
@@ -165,7 +170,7 @@ function HeroDesktop() {
             aria-label={label}
             onClick={() => go(step)}
             style={at(1422, top, { width: 47, height: 47 })}
-            className={`flex cursor-pointer items-center justify-center rounded-full ${look}`}
+            className={`flex cursor-pointer items-center justify-center rounded-full shadow-sm transition-transform hover:scale-105 ${look}`}
           >
             <Icon className="h-5 w-5" />
           </button>
@@ -182,7 +187,7 @@ function HeroDesktop() {
                 type="button"
                 aria-label={`Show slide ${i + 1}`}
                 onClick={() => setActive(i)}
-                className={`h-[5px] w-[35px] cursor-pointer rounded-full ${i === active ? 'bg-[#5b94d6]' : 'bg-black/20'}`}
+                className={`h-[5px] w-[35px] cursor-pointer rounded-full transition-colors ${i === active ? 'bg-[#cfa868]' : 'bg-black/18'}`}
               />
             ))}
           </div>

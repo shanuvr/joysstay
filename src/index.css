@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f6f7fa;
-  --color-cream-soft: #eef1f6;
-  --color-forest: #122338;
-  --color-forest-deep: #0d1b2c;
-  --color-forest-card: #1a3049;
-  --color-forest-cta: #1e4270;
-  --color-forest-pill: #1f3a59;
-  --color-sage: #9ec5f0;
-  --color-lavender: #c4d0e5;
-  --color-lavender-soft: #d6dfee;
-  --color-ink: #141c24;
-  --color-ink-muted: #4f5b67;
+  --color-cream: #faf6f0;
+  --color-cream-soft: #f3ede3;
+  --color-forest: #0e283e;
+  --color-forest-deep: #091d2e;
+  --color-forest-card: #143048;
+  --color-forest-cta: #1a4468;
+  --color-forest-pill: #1b3d5a;
+  --color-sage: #e8ce9c;
+  --color-lavender: #cbd3e2;
+  --color-lavender-soft: #dde2ec;
+  --color-ink: #16202a;
+  --color-ink-muted: #525f6b;
 
   --font-display: "Playfair Display", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;

@@ -9,11 +9,11 @@ const LEAVES = [
 export default function Sprig({ x, y, angle, size = 1 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`} style={{ filter: 'blur(1.5px)' }}>
-      <path d="M0,0 Q50,6 100,0" stroke="#223c5c" strokeWidth="3" fill="none" />
+      <path d="M0,0 Q50,6 100,0" stroke="#3b5245" strokeWidth="3" fill="none" />
       {LEAVES.map(([lx, ly, turn, s]) => (
         <g key={lx} transform={`translate(${lx} ${ly}) rotate(${turn}) scale(${s})`}>
-          <path d="M0,0 C14,-20 40,-18 62,0 C40,18 14,20 0,0 Z" fill="#386291" />
-          <path d="M0,0 H54" stroke="#7da6d4" strokeWidth="1.5" />
+          <path d="M0,0 C14,-20 40,-18 62,0 C40,18 14,20 0,0 Z" fill="#526d5a" />
+          <path d="M0,0 H54" stroke="#7c9882" strokeWidth="1.5" />
         </g>
       ))}
     </g>
