@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from '../hero/Icons'
+import {
+  DiamondDivider,
+  DotGrid,
+  EdgeSprig,
+  SubtleCurveAccent,
+} from '../shared/PageDecor'
 
 const GALLERY_ITEMS = [
   {
@@ -76,9 +82,24 @@ export default function GallerySection() {
   return (
     <section
       id="gallery"
-      className="w-full scroll-mt-6 bg-cream py-10 sm:py-14 lg:py-16"
+      className="relative w-full scroll-mt-6 overflow-x-clip bg-cream py-8 sm:py-10 lg:py-11"
     >
-      <div className="mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
+      {/* Subtle soft wash & visible minimal accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 bottom-0 h-[200px] w-[320px] rounded-full bg-[#efe5d0]/80 blur-3xl"
+      />
+      <DotGrid className="absolute right-3 top-4 w-[66px] text-[#c9a35f]/35 sm:right-6 sm:w-[82px] lg:right-10 lg:top-6 lg:w-[92px]" />
+      <EdgeSprig
+        side="left"
+        angle={20}
+        size={0.95}
+        opacity={0.9}
+        className="absolute -left-2 -top-6 z-20 w-[106px] lg:hidden"
+      />
+      <SubtleCurveAccent className="absolute right-[10%] top-3 w-[190px] text-[#0e283e]/[0.16] sm:w-[240px] lg:right-[14%] lg:top-4 lg:w-[280px]" />
+
+      <div className="relative z-10 mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
         {/* Header Row */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -157,6 +178,8 @@ export default function GallerySection() {
           ))}
         </div>
       </div>
+
+      <DiamondDivider className="mt-8 sm:mt-10 lg:mt-11" />
 
       {/* Lightbox Modal */}
       {lightboxIndex !== null && (

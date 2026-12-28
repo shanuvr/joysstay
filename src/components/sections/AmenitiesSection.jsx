@@ -6,6 +6,7 @@ import {
   UtensilsIcon,
   WifiIcon,
 } from '../hero/Icons'
+import { EdgeSprig } from '../shared/PageDecor'
 
 const AMENITIES = [
   { label: 'Free Wi-Fi', Icon: WifiIcon },
@@ -20,9 +21,25 @@ export default function AmenitiesSection() {
   return (
     <section
       id="amenities"
-      className="w-full scroll-mt-6 bg-cream py-6 sm:py-8 lg:py-10"
+      className="relative w-full scroll-mt-6 overflow-x-clip bg-cream py-4 sm:py-6 lg:py-7"
     >
-      <div className="mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
+      {/* Soft edge botanical sprig peeking from the left just like the reference */}
+      <EdgeSprig
+        side="left"
+        angle={18}
+        size={1.28}
+        opacity={0.92}
+        className="absolute -left-4 -top-10 z-20 hidden w-[135px] md:block lg:-left-4 lg:w-[160px]"
+      />
+      <EdgeSprig
+        side="left"
+        angle={16}
+        size={0.98}
+        opacity={0.92}
+        className="absolute -left-1 -top-8 z-20 w-[112px] md:hidden"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
         <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#173e5e] via-[#102c44] to-[#0a1f32] px-5 py-7 shadow-[0_22px_50px_rgba(10,31,50,0.18)] sm:rounded-[34px] sm:px-8 sm:py-9 lg:rounded-[40px] lg:px-10 lg:py-9 xl:px-12">
           {/* Subtle top-right ambient glow for depth */}
           <div

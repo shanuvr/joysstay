@@ -1,4 +1,5 @@
 import { HeartIcon, LeafIcon, ShieldCheckIcon } from '../hero/Icons'
+import { DotGrid, EdgeSprig, LeafWatermark } from '../shared/PageDecor'
 
 const HIGHLIGHTS = [
   { label: 'Peaceful Ambience', Icon: LeafIcon },
@@ -10,9 +11,31 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="w-full scroll-mt-6 bg-cream py-10 sm:py-16 lg:py-20"
+      className="relative w-full scroll-mt-6 overflow-x-clip bg-cream py-9 sm:py-12 lg:py-14"
     >
-      <div className="mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
+      {/* Soft ambient organic tint behind collage & visible botanical framing */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-28 top-8 h-[320px] w-[380px] rounded-full bg-[#e4ebf3]/80 blur-3xl"
+      />
+      <DotGrid className="absolute left-3 bottom-10 w-[68px] text-[#0e283e]/16 sm:left-6 sm:w-[84px] lg:left-8 lg:bottom-12 lg:w-[96px]" />
+      <EdgeSprig
+        side="right"
+        angle={165}
+        size={1.25}
+        opacity={0.9}
+        className="absolute -right-4 bottom-6 z-20 hidden w-[142px] md:block lg:-right-4 lg:w-[162px]"
+      />
+      <EdgeSprig
+        side="right"
+        angle={162}
+        size={0.95}
+        opacity={0.9}
+        className="absolute -right-1 top-2 z-20 w-[108px] md:hidden"
+      />
+      <LeafWatermark className="absolute -bottom-3 right-2 w-[96px] -rotate-12 text-[#c9a35f]/28 lg:-bottom-6 lg:right-[6%] lg:w-[155px] lg:text-[#c9a35f]/25" />
+
+      <div className="relative z-10 mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-0 xl:gap-x-16">
           {/* Eyebrow + Heading + Description (above photo on mobile, top-right on desktop) */}
           <div className="order-1 lg:col-start-2 lg:row-start-1 lg:max-w-[500px] lg:self-end">

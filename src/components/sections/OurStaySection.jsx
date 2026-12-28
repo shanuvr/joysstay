@@ -7,6 +7,12 @@ import {
   HeartIcon,
   UserIcon,
 } from '../hero/Icons'
+import {
+  DiamondDivider,
+  DotGrid,
+  LeafWatermark,
+  SubtleCurveAccent,
+} from '../shared/PageDecor'
 
 const formatINR = (amount) => `₹${amount.toLocaleString('en-IN')}`
 
@@ -107,9 +113,18 @@ export default function OurStaySection() {
   return (
     <section
       id="rooms"
-      className="w-full scroll-mt-6 bg-cream py-10 sm:py-14 lg:py-16"
+      className="relative w-full scroll-mt-6 overflow-x-clip bg-cream py-8 sm:py-11 lg:py-12"
     >
-      <div className="mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
+      {/* Subtle organic backdrop wash & visible minimal editorial accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-6 h-[240px] w-[360px] rounded-full bg-[#e5ebf3]/75 blur-3xl"
+      />
+      <DotGrid className="absolute left-3 top-4 w-[66px] text-[#c9a35f]/35 sm:left-6 sm:w-[82px] lg:left-8 lg:top-6 lg:w-[92px]" />
+      <LeafWatermark className="absolute right-1 top-2 w-[96px] rotate-12 text-[#0e283e]/[0.14] lg:right-[2%] lg:top-2 lg:w-[140px] lg:text-[#0e283e]/[0.13]" />
+      <SubtleCurveAccent className="absolute bottom-2 left-[14%] w-[200px] text-[#0e283e]/[0.16] sm:w-[260px] lg:left-[18%] lg:w-[300px]" />
+
+      <div className="relative z-10 mx-auto max-w-[1536px] px-4 sm:px-8 lg:px-10 xl:px-14">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-7 xl:gap-9">
           {/* Left Intro Column */}
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between lg:w-[235px] lg:shrink-0 lg:flex-col lg:items-start lg:justify-start xl:w-[265px]">
@@ -182,6 +197,7 @@ export default function OurStaySection() {
           </div>
         </div>
       </div>
+      <DiamondDivider className="mt-8 sm:mt-10 lg:mt-12" />
     </section>
   )
 }

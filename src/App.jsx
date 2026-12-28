@@ -9,7 +9,7 @@ import TestimonialsSection from './components/sections/TestimonialsSection'
 
 function App() {
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-screen overflow-x-clip bg-cream">
       <HeroSection />
       <OurStaySection />
       <AmenitiesSection />
