@@ -1,11 +1,11 @@
-import {
-  BedDouble,
-  CalendarCheck,
-  Menu,
-  Users,
-} from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { useState } from 'react'
 import AdminSidebar from './AdminSidebar'
+import BookingsWorkspace from './BookingsWorkspace'
+import GuestsWorkspace from './GuestsWorkspace'
+import OverviewWorkspace from './OverviewWorkspace'
+import RoomsWorkspace from './RoomsWorkspace'
+import SettingsWorkspace from './SettingsWorkspace'
 
 const TAB_META = {
   overview: {
@@ -16,27 +16,17 @@ const TAB_META = {
   bookings: {
     eyebrow: 'Reservations',
     title: 'Bookings',
-    description: 'Review incoming reservations, check-ins, check-outs, and booking status.',
-  },
-  availability: {
-    eyebrow: 'Calendar',
-    title: 'Availability',
-    description: 'Manage blocked dates, seasonal pricing, and open room nights.',
+    description: 'Live room occupancy and guest booking details.',
   },
   rooms: {
     eyebrow: 'Inventory',
     title: 'Rooms',
-    description: 'Update room details, guest capacity, nightly rates, and photos.',
+    description: 'Enable or disable rooms for the selected date range.',
   },
   guests: {
     eyebrow: 'Directory',
     title: 'Guests',
     description: 'View guest contact details, past stays, and special requests.',
-  },
-  gallery: {
-    eyebrow: 'Media',
-    title: 'Gallery',
-    description: 'Organize photos featured across the hero slider and gallery section.',
   },
   settings: {
     eyebrow: 'Configuration',
@@ -44,12 +34,6 @@ const TAB_META = {
     description: 'Update contact details, social links, check-in timings, and policies.',
   },
 }
-
-const STATS = [
-  { label: 'Total Rooms', value: '3', Icon: BedDouble },
-  { label: 'Upcoming Bookings', value: '0', Icon: CalendarCheck },
-  { label: 'Active Guests', value: '0', Icon: Users },
-]
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState('overview')
@@ -68,7 +52,7 @@ export default function AdminDashboardPage() {
       {/* Right Content Area */}
       <div className="flex min-h-screen flex-col lg:pl-[252px]">
         {/* Clean Top Bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#0e283e]/8 bg-cream/92 px-4 py-3.5 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#0e283e]/8 bg-cream/92 px-4 py-3 backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -82,7 +66,7 @@ export default function AdminDashboardPage() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8f7443]">
                 {meta.eyebrow}
               </p>
-              <h1 className="font-display text-[22px] font-semibold leading-tight text-ink sm:text-[26px]">
+              <h1 className="font-display text-[20px] font-semibold leading-tight text-ink sm:text-[23px]">
                 {meta.title}
               </h1>
             </div>
@@ -100,44 +84,27 @@ export default function AdminDashboardPage() {
         </header>
 
         {/* Main Workspace */}
-        <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
-          <p className="max-w-[560px] text-[14px] leading-relaxed text-ink-muted">
-            {meta.description}
-          </p>
+        <main className="flex-1 px-4 py-4 sm:px-8 sm:py-4">
+          {activeTab !== 'bookings' &&
+            activeTab !== 'rooms' &&
+            activeTab !== 'guests' &&
+            activeTab !== 'settings' && (
+              <p className="max-w-[560px] text-[14px] leading-relaxed text-ink-muted">
+                {meta.description}
+              </p>
+            )}
 
-          {activeTab === 'overview' && (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
-              {STATS.map(({ label, value, Icon }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-4 rounded-[20px] border border-[#0e283e]/8 bg-white p-5 shadow-[0_8px_24px_rgba(14,40,62,0.05)]"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0e283e]/8 text-[#173e5e]">
-                    <Icon className="h-5 w-5" strokeWidth={1.8} />
-                  </span>
-                  <div>
-                    <p className="text-[12.5px] font-medium text-ink-muted">
-                      {label}
-                    </p>
-                    <p className="mt-0.5 text-[24px] font-bold leading-none text-ink tabular-nums">
-                      {value}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          {activeTab === 'overview' ? (
+            <OverviewWorkspace onNavigate={setActiveTab} />
+          ) : activeTab === 'bookings' ? (
+            <BookingsWorkspace />
+          ) : activeTab === 'rooms' ? (
+            <RoomsWorkspace />
+          ) : activeTab === 'guests' ? (
+            <GuestsWorkspace />
+          ) : (
+            <SettingsWorkspace />
           )}
-
-          {/* Contextual section placeholder ready to build next */}
-          <div className="mt-6 rounded-[24px] border border-dashed border-[#0e283e]/18 bg-white/75 p-8 text-center sm:p-12">
-            <p className="font-display text-[22px] font-semibold text-ink">
-              {meta.title} workspace
-            </p>
-            <p className="mx-auto mt-2 max-w-[420px] text-[14px] leading-relaxed text-ink-muted">
-              This section is ready to build next. Say which tab you want first
-              (for example, <b>Bookings</b> or <b>Rooms</b>) and I&apos;ll wire it up.
-            </p>
-          </div>
         </main>
       </div>
     </div>
