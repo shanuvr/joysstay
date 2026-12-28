@@ -126,3 +126,20 @@ export function CloseIcon({ className = 'w-5 h-5' }) {
   )
 }
 
+export function HeartIcon({ className = 'w-4 h-4', filled = false }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572Z" />
+    </svg>
+  )
+}
+
