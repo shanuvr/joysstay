@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f6f7fa;
+  --color-cream-soft: #eef1f6;
+  --color-forest: #122338;
+  --color-forest-deep: #0d1b2c;
+  --color-forest-card: #1a3049;
+  --color-forest-cta: #1e4270;
+  --color-forest-pill: #1f3a59;
+  --color-sage: #9ec5f0;
+  --color-lavender: #c4d0e5;
+  --color-lavender-soft: #d6dfee;
+  --color-ink: #141c24;
+  --color-ink-muted: #4f5b67;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-cream);
+    overflow-x: hidden;
+  }
+}
+
+.hero-date-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
