@@ -15,7 +15,6 @@ import {
   isValidPincode,
   todayISO,
 } from '../../utils/booking'
-import { JoysStayLogo } from '../hero/Icons'
 import { BookingSummary, MobileStaySummary } from './BookingSummary'
 import {
   GuestDetailsStep,
@@ -470,7 +469,11 @@ export default function BookingDialog({ initial, onClose }) {
               <div className="px-5 pt-4 sm:px-8 sm:pt-5 lg:px-10">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2 text-forest">
-                    <JoysStayLogo className="h-8 w-9 text-[#c9a35f]" />
+                    <img
+                      src="/pictures/joysstay-logo-blue.png"
+                      alt="JoysStay — Comfort Stay Always"
+                      className="h-[34px] w-auto object-contain"
+                    />
                     <span className="text-[20px] font-bold tracking-[-0.02em]">
                       JoysStay
                     </span>

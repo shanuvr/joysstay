@@ -34,11 +34,28 @@ const REVIEWS = [
     quote:
       'Smooth check-in, cozy AC rooms, and genuinely helpful staff. We will definitely book again.',
   },
+  {
+    name: 'Priya V.',
+    initials: 'PV',
+    city: 'Coimbatore',
+    rating: 5,
+    quote:
+      'Spotless rooms, warm lighting, and such a welcoming host team. Ideal for a peaceful family stay.',
+  },
 ]
 
-function ReviewCard({ review }) {
+const DESKTOP_VISIBLE = 3
+const MAX_INDEX = REVIEWS.length - DESKTOP_VISIBLE
+
+function ReviewCard({ review, desktopSlide = false }) {
   return (
-    <article className="flex w-[218px] shrink-0 snap-start flex-col justify-between rounded-[14px] border border-[#0e283e]/5 bg-white p-3 shadow-[0_6px_18px_rgba(14,40,62,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(14,40,62,0.09)] sm:w-[248px] sm:rounded-[16px] sm:p-4 lg:w-auto lg:shrink lg:rounded-[18px]">
+    <article
+      className={`flex flex-col justify-between rounded-[14px] border border-[#0e283e]/5 bg-white p-3 shadow-[0_6px_18px_rgba(14,40,62,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(14,40,62,0.09)] sm:rounded-[16px] sm:p-4 lg:rounded-[18px] ${
+        desktopSlide
+          ? 'h-full w-full shrink-0'
+          : 'w-[218px] shrink-0 snap-start sm:w-[248px]'
+      }`}
+    >
       <div>
         {/* 5 Stars */}
         <div
@@ -78,20 +95,30 @@ export default function TestimonialsSection() {
   const [startIndex, setStartIndex] = useState(0)
   const trackRef = useRef(null)
 
-  const visibleDesktop = [
-    REVIEWS[startIndex % REVIEWS.length],
-    REVIEWS[(startIndex + 1) % REVIEWS.length],
-    REVIEWS[(startIndex + 2) % REVIEWS.length],
-  ]
+  const handleNext = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setStartIndex((prev) => (prev >= MAX_INDEX ? 0 : prev + 1))
 
-  const handleNext = () => {
-    setStartIndex((prev) => (prev + 1) % REVIEWS.length)
-    trackRef.current?.scrollBy({ left: 276, behavior: 'smooth' })
+    const el = trackRef.current
+    if (el) {
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
+      const nextLeft = el.scrollLeft + 230 >= maxScroll ? 0 : el.scrollLeft + 230
+      el.scrollTo({ left: nextLeft, behavior: 'smooth' })
+    }
   }
 
-  const handlePrev = () => {
-    setStartIndex((prev) => (prev - 1 + REVIEWS.length) % REVIEWS.length)
-    trackRef.current?.scrollBy({ left: -276, behavior: 'smooth' })
+  const handlePrev = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setStartIndex((prev) => (prev <= 0 ? MAX_INDEX : prev - 1))
+
+    const el = trackRef.current
+    if (el) {
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
+      const nextLeft = el.scrollLeft <= 4 ? maxScroll : Math.max(0, el.scrollLeft - 230)
+      el.scrollTo({ left: nextLeft, behavior: 'smooth' })
+    }
   }
 
   return (
@@ -144,11 +171,24 @@ export default function TestimonialsSection() {
               ))}
             </div>
 
-            {/* Desktop 3-card interactive grid */}
-            <div className="hidden flex-1 grid-cols-3 gap-3.5 lg:grid xl:gap-4">
-              {visibleDesktop.map((review) => (
-                <ReviewCard key={review.name} review={review} />
-              ))}
+            {/* Desktop smooth sliding momentum track (3 visible, slides smoothly on arrow click) */}
+            <div className="hidden flex-1 overflow-hidden py-1 lg:block">
+              <div
+                className="flex transition-transform duration-700"
+                style={{
+                  transform: `translate3d(-${startIndex * (100 / DESKTOP_VISIBLE)}%, 0, 0)`,
+                  transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                {REVIEWS.map((review) => (
+                  <div
+                    key={review.name}
+                    className="w-1/3 shrink-0 px-2"
+                  >
+                    <ReviewCard review={review} desktopSlide />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -156,4 +196,3 @@ export default function TestimonialsSection() {
     </section>
   )
 }
-

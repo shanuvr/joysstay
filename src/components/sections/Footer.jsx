@@ -2,7 +2,6 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 import {
   FacebookIcon,
   InstagramIcon,
-  JoysStayLogo,
   WhatsappIcon,
 } from '../hero/Icons'
 
@@ -28,16 +27,17 @@ const SOCIALS = [
 
 export default function Footer() {
   return (
-    <footer id="contact" className="w-full bg-[#0b1f31] text-white">
+    <footer className="w-full bg-[#0b1f31] text-white">
       <div className="mx-auto max-w-[1536px] px-4 pb-6 pt-9 sm:px-8 sm:pt-11 lg:px-10 lg:pt-12 xl:px-14">
         <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-[1.4fr_0.85fr_0.85fr_1.2fr_0.95fr] lg:gap-8">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-            <a href="#home" className="inline-flex items-center gap-2 text-white">
-              <JoysStayLogo className="h-8 w-9 text-[#e8ce9c] sm:h-9 sm:w-10" />
-              <span className="text-[22px] font-bold tracking-[-0.02em] sm:text-[24px]">
-                JoysStay
-              </span>
+            <a href="#home" className="inline-flex items-center">
+              <img
+                src="/pictures/joysstay-logo-white.png"
+                alt="JoysStay — Comfort Stay Always"
+                className="h-[46px] w-auto object-contain sm:h-[50px]"
+              />
             </a>
             <p className="mt-2.5 max-w-[270px] text-[13px] leading-[1.6] text-white/65">
               A boutique homestay designed for comfort, privacy, and warm hospitality.
@@ -88,17 +88,17 @@ export default function Footer() {
               Contact
             </h3>
             <ul className="mt-2.5 space-y-2.5 text-[13px] text-white/75">
-              <li className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 shrink-0 text-[#e8ce9c]/85" strokeWidth={1.7} />
-                <span>Thrissur, Kerala</span>
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e8ce9c]/85" strokeWidth={1.7} />
+                <span>Patturaikkal, Thrissur, Kerala 680002</span>
               </li>
               <li>
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+918078882254"
                   className="flex items-center gap-2.5 transition-colors hover:text-white"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-[#e8ce9c]/85" strokeWidth={1.7} />
-                  <span>+91 98765 43210</span>
+                  <span>+91 80788 82254</span>
                 </a>
               </li>
               <li>

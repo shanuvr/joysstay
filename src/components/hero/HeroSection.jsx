@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBooking } from '../../context/booking-context'
 import HeroBookingBar from './HeroBookingBar'
 import HeroMobile from './HeroMobile'
 import Sprig from './Sprig'
@@ -7,7 +8,6 @@ import {
   ArrowRightIcon,
   BedIcon,
   HeartIcon,
-  JoysStayLogo,
   MapPinIcon,
   PhoneIcon,
 } from './Icons'
@@ -37,6 +37,7 @@ const LINKS = [
 const at = (left, top, extra) => ({ position: 'absolute', left, top, ...extra })
 
 function HeroDesktop() {
+  const { openBooking } = useBooking()
   const box = useRef(null)
   const [scale, setScale] = useState(1)
   const [active, setActive] = useState(0)
@@ -48,6 +49,13 @@ function HeroDesktop() {
     observer.observe(box.current)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setActive((i) => (i + 1) % SLIDES.length)
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [active])
 
   const go = (step) => setActive((i) => (i + step + SLIDES.length) % SLIDES.length)
 
@@ -100,9 +108,12 @@ function HeroDesktop() {
         </svg>
 
         {/* navbar */}
-        <a href="#home" style={at(101, 18)} className="flex items-center gap-2 text-white">
-          <JoysStayLogo className="h-[42px] w-[48px] text-[#e8ce9c]" />
-          <span className="text-[33px] font-bold leading-none">JoysStay</span>
+        <a href="#home" style={at(96, 12)} className="flex items-center">
+          <img
+            src="/pictures/joysstay-logo-white.png"
+            alt="JoysStay — Comfort Stay Always"
+            className="h-[52px] w-auto object-contain"
+          />
         </a>
 
         <a
@@ -129,13 +140,14 @@ function HeroDesktop() {
           </span>
           Contact Us
         </a>
-        <a
-          href="#hero-booking-anchor"
+        <button
+          type="button"
+          onClick={() => openBooking({})}
           style={at(1298, 15, { width: 153, height: 43 })}
-          className="flex items-center justify-center gap-3 rounded-full border border-forest text-[14px] font-semibold text-ink transition-colors hover:bg-forest hover:text-white"
+          className="flex cursor-pointer items-center justify-center gap-3 rounded-full border border-forest text-[14px] font-semibold text-ink transition-colors hover:bg-forest hover:text-white"
         >
           Book Room <ArrowRightIcon className="h-4 w-4" />
-        </a>
+        </button>
 
         {/* copy */}
         <p style={at(101, 134)} className="text-[13px] font-semibold uppercase leading-[18px] tracking-[0.24em] text-[#e2c693]">

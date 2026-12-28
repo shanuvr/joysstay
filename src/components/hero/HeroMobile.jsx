@@ -6,7 +6,6 @@ import {
   ArrowRightIcon,
   CalendarIcon,
   CloseIcon,
-  JoysStayLogo,
   MenuIcon,
   PhoneIcon,
 } from './Icons'
@@ -81,6 +80,13 @@ export default function HeroMobile() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [menu])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setActive((i) => (i + 1) % SLIDES.length)
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [active])
 
   const go = (step) => setActive((i) => (i + step + SLIDES.length) % SLIDES.length)
 
@@ -256,12 +262,13 @@ export default function HeroMobile() {
             href="#home"
             aria-label="JoysStay home"
             onClick={() => setActiveLink('Home')}
-            className="flex items-center gap-1.5 text-white"
+            className="flex items-center"
           >
-            <JoysStayLogo className="h-7 w-8 text-[#e8ce9c]" />
-            <span className="text-[21px] font-bold tracking-[-0.02em]">
-              JoysStay
-            </span>
+            <img
+              src="/pictures/joysstay-logo-white.png"
+              alt="JoysStay — Comfort Stay Always"
+              className="h-[34px] w-auto object-contain"
+            />
           </a>
           <div className="flex items-center gap-2">
             <a
@@ -310,12 +317,13 @@ export default function HeroMobile() {
               <a
                 href="#home"
                 onClick={() => handleMobileNav('Home')}
-                className="flex items-center gap-2 text-forest"
+                className="flex items-center"
               >
-                <JoysStayLogo className="h-8 w-9 text-[#c9a35f]" />
-                <span className="text-[22px] font-bold tracking-[-0.02em]">
-                  JoysStay
-                </span>
+                <img
+                  src="/pictures/joysstay-logo-blue.png"
+                  alt="JoysStay — Comfort Stay Always"
+                  className="h-[36px] w-auto object-contain"
+                />
               </a>
               <button
                 type="button"

@@ -16,7 +16,11 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { JoysStayLogo } from '../components/hero/Icons'
-import { ADMIN_ROOMS, BOOKINGS_STORAGE_KEY } from '../data/adminRooms'
+import {
+  ADMIN_ROOMS,
+  BOOKINGS_STORAGE_KEY,
+  SAMPLE_BOOKINGS,
+} from '../data/adminRooms'
 import {
   formatDisplayDate,
   formatGuestBreakdown,
@@ -39,13 +43,14 @@ function shiftISO(iso, days) {
 }
 
 function readStoredBookings() {
-  if (typeof window === 'undefined') return []
+  if (typeof window === 'undefined') return SAMPLE_BOOKINGS
   try {
     const raw = window.localStorage.getItem(BOOKINGS_STORAGE_KEY)
     const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    return SAMPLE_BOOKINGS
   } catch {
-    return []
+    return SAMPLE_BOOKINGS
   }
 }
 

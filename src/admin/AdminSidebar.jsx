@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { JoysStayLogo } from '../components/hero/Icons'
 
 const NAV_GROUPS = [
   {
@@ -40,17 +39,16 @@ function SidebarBody({ activeTab, onSelect, onClose }) {
             onSelect('overview')
             onClose?.()
           }}
-          className="flex items-center gap-2.5 text-white"
+          className="flex flex-col items-start gap-1 text-white"
         >
-          <JoysStayLogo className="h-8 w-9 text-[#e8ce9c]" />
-          <div>
-            <p className="text-[18px] font-bold leading-none tracking-[-0.02em]">
-              JoysStay
-            </p>
-            <p className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#e8ce9c]/85">
-              Admin Panel
-            </p>
-          </div>
+          <img
+            src="/pictures/joysstay-logo-white.png"
+            alt="JoysStay — Comfort Stay Always"
+            className="h-[38px] w-auto object-contain"
+          />
+          <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#e8ce9c]/85">
+            Admin Panel
+          </p>
         </Link>
 
         {/* Close button (mobile drawer only) */}

@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, User } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { JoysStayLogo } from '../components/hero/Icons'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -29,11 +28,12 @@ export default function AdminLogin() {
         />
 
         {/* Brand */}
-        <div className="relative z-10 flex items-center gap-2.5 text-white">
-          <JoysStayLogo className="h-10 w-11 text-[#e8ce9c]" />
-          <span className="text-[26px] font-bold tracking-[-0.02em]">
-            JoysStay
-          </span>
+        <div className="relative z-10 flex items-center">
+          <img
+            src="/pictures/joysstay-logo-white.png"
+            alt="JoysStay — Comfort Stay Always"
+            className="h-[54px] w-auto object-contain"
+          />
         </div>
 
         {/* Bottom Caption */}
@@ -63,12 +63,13 @@ export default function AdminLogin() {
             <span>Back to Site</span>
           </Link>
 
-          {/* Mobile brand mark */}
-          <div className="flex items-center gap-1.5 text-[#102c44] lg:hidden">
-            <JoysStayLogo className="h-7 w-8 text-[#c9a35f]" />
-            <span className="text-[19px] font-bold tracking-[-0.02em]">
-              JoysStay
-            </span>
+          {/* Mobile brand mark (royal blue logo on light cream) */}
+          <div className="flex items-center lg:hidden">
+            <img
+              src="/pictures/joysstay-logo-blue.png"
+              alt="JoysStay — Comfort Stay Always"
+              className="h-[34px] w-auto object-contain"
+            />
           </div>
         </div>
 
