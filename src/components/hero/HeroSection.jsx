@@ -52,7 +52,7 @@ function HeroDesktop() {
   const go = (step) => setActive((i) => (i + step + SLIDES.length) % SLIDES.length)
 
   return (
-    <div ref={box} className="relative w-full overflow-hidden" style={{ height: H * scale }}>
+    <div ref={box} className="relative z-30 w-full overflow-x-clip" style={{ height: H * scale }}>
       <div
         className="absolute left-0 top-0 origin-top-left"
         style={{ width: W, height: H, transform: `scale(${scale})` }}
@@ -193,7 +193,7 @@ function HeroDesktop() {
           </div>
         </div>
 
-        <div id="hero-booking-anchor" style={at(86, 477, { width: 678 })}>
+        <div id="hero-booking-anchor" style={at(86, 477, { width: 678 })} className="z-40">
           <HeroBookingBar />
         </div>
       </div>

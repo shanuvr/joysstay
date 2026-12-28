@@ -1,15 +1,7 @@
 import { useState } from 'react'
-import { ArrowRightIcon, CalendarIcon, UserIcon } from './Icons'
-
-const GUEST_OPTIONS = [
-  '1 Adult',
-  '2 Adults',
-  '2 Adults, 1 Child',
-  '3 Adults',
-  '4 Adults',
-  '5 Adults',
-  '6 Adults',
-]
+import { formatGuestsSummary } from '../../utils/guests'
+import GuestsPopover from './GuestsPopover'
+import { ArrowRightIcon, CalendarIcon } from './Icons'
 
 function formatShortDate(iso) {
   if (!iso) return null
@@ -25,18 +17,24 @@ export default function HeroBookingBar({ onSubmit }) {
   const [activeTab, setActiveTab] = useState('book')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
-  const [guests, setGuests] = useState('2 Adults')
+  const [guests, setGuests] = useState({ adults: 2, children: 0 })
   const [feedback, setFeedback] = useState(null)
 
   const handleAction = (e) => {
     e.preventDefault()
-    const payload = { mode: activeTab, checkIn, checkOut, guests }
+    const payload = {
+      mode: activeTab,
+      checkIn,
+      checkOut,
+      ...guests,
+    }
     onSubmit?.(payload)
 
+    const guestLabel = formatGuestsSummary(guests)
     const summary =
       checkIn && checkOut
-        ? `${formatShortDate(checkIn)} – ${formatShortDate(checkOut)} · ${guests}`
-        : `${guests} · Select dates to confirm`
+          ? `${formatShortDate(checkIn)} – ${formatShortDate(checkOut)} · ${guestLabel}`
+          : `${guestLabel} · Select dates to confirm`
 
     setFeedback(
       activeTab === 'book'
@@ -48,7 +46,7 @@ export default function HeroBookingBar({ onSubmit }) {
   }
 
   return (
-    <div className="relative z-20 w-full max-w-[680px]">
+    <div className="relative z-40 w-full max-w-[680px]">
       <form
         onSubmit={handleAction}
         className="rounded-[26px] border border-[#e8ce9c]/18 bg-[#143048]/92 p-3.5 shadow-[0_24px_55px_rgba(9,25,40,0.34)] backdrop-blur-md sm:p-4"
@@ -58,29 +56,27 @@ export default function HeroBookingBar({ onSubmit }) {
           <button
             type="button"
             onClick={() => setActiveTab('book')}
-            className={`cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold transition-all duration-200 sm:text-[14px] ${
-              activeTab === 'book'
+            className={`cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold transition-all duration-200 sm:text-[14px] ${activeTab === 'book'
                 ? 'bg-[#fbf9f5] text-[#0e283e] shadow-sm'
                 : 'bg-white/10 text-white/85 hover:bg-white/18'
-            }`}
+              }`}
           >
             Book Your Stay
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('availability')}
-            className={`cursor-pointer rounded-full px-5 py-2 text-[13px] font-medium transition-all duration-200 sm:text-[14px] ${
-              activeTab === 'availability'
+            className={`cursor-pointer rounded-full px-5 py-2 text-[13px] font-medium transition-all duration-200 sm:text-[14px] ${activeTab === 'availability'
                 ? 'bg-[#fbf9f5] text-[#0e283e] shadow-sm'
                 : 'bg-white/10 text-white/85 hover:bg-white/18'
-            }`}
+              }`}
           >
             Check Availability
           </button>
         </div>
 
         {/* Inner Cream Booking Pill Bar */}
-        <div className="grid grid-cols-1 items-center gap-2 rounded-[20px] bg-[#fbf9f5] p-2 shadow-inner sm:grid-cols-[1fr_1fr_1fr_auto] sm:gap-0 sm:rounded-full sm:py-2 sm:pl-4 sm:pr-2">
+        <div className="grid grid-cols-1 items-center gap-2 rounded-[20px] bg-[#fbf9f5] p-2 shadow-inner sm:grid-cols-[1fr_1fr_1.15fr_auto] sm:gap-0 sm:rounded-full sm:py-2 sm:pl-4 sm:pr-2">
           {/* Check In */}
           <label className="group relative flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-forest/5 sm:border-r sm:border-[#0e283e]/12 sm:py-1">
             <CalendarIcon className="h-[19px] w-[19px] shrink-0 text-[#1b3a54]" />
@@ -88,7 +84,10 @@ export default function HeroBookingBar({ onSubmit }) {
               <span className="text-[12px] font-bold leading-tight text-[#142330]">
                 Check In
               </span>
-              <span className={`truncate text-[12.5px] leading-snug ${checkIn ? 'font-medium text-forest' : 'text-[#626f7a]'}`}>
+              <span
+                className={`truncate text-[12.5px] leading-snug ${checkIn ? 'font-medium text-forest' : 'text-[#626f7a]'
+                  }`}
+              >
                 {formatShortDate(checkIn) || 'Select date'}
               </span>
             </div>
@@ -112,7 +111,10 @@ export default function HeroBookingBar({ onSubmit }) {
               <span className="text-[12px] font-bold leading-tight text-[#142330]">
                 Check Out
               </span>
-              <span className={`truncate text-[12.5px] leading-snug ${checkOut ? 'font-medium text-forest' : 'text-[#626f7a]'}`}>
+              <span
+                className={`truncate text-[12.5px] leading-snug ${checkOut ? 'font-medium text-forest' : 'text-[#626f7a]'
+                  }`}
+              >
                 {formatShortDate(checkOut) || 'Select date'}
               </span>
             </div>
@@ -126,27 +128,8 @@ export default function HeroBookingBar({ onSubmit }) {
             />
           </label>
 
-          {/* Guests */}
-          <label className="relative flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-forest/5 sm:pl-4 sm:py-1">
-            <UserIcon className="h-[19px] w-[19px] shrink-0 text-[#1b3a54]" />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[12px] font-bold leading-tight text-[#142330]">
-                Guests
-              </span>
-              <select
-                value={guests}
-                onChange={(e) => setGuests(e.target.value)}
-                aria-label="Number of guests"
-                className="cursor-pointer appearance-none bg-transparent pr-2 text-[12.5px] font-medium text-[#46535f] outline-none"
-              >
-                {GUEST_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </label>
+          {/* Professional Guests & Rooms Popover */}
+          <GuestsPopover value={guests} onChange={setGuests} />
 
           {/* CTA Button */}
           <button
@@ -172,4 +155,3 @@ export default function HeroBookingBar({ onSubmit }) {
     </div>
   )
 }
-

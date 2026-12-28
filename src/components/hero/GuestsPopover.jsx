@@ -1,0 +1,244 @@
+import { ChevronDown, Minus, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { formatGuestsSummary } from '../../utils/guests'
+import { UserIcon } from './Icons'
+
+const LIMITS = {
+  adults: { min: 1, max: 10 },
+  children: { min: 0, max: 6 },
+}
+
+function StepperRow({ label, hint, value, min, max, onChange }) {
+  const canDec = value > min
+  const canInc = value < max
+
+  return (
+    <div className="flex items-center justify-between gap-4 py-3 first:pt-1 last:pb-1">
+      <div className="min-w-0">
+        <p className="text-[14px] font-semibold leading-tight text-[#142330]">
+          {label}
+        </p>
+        <p className="mt-0.5 text-[12px] text-[#626f7a]">{hint}</p>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3">
+        <button
+          type="button"
+          onClick={() => canDec && onChange(value - 1)}
+          disabled={!canDec}
+          aria-label={`Decrease ${label.toLowerCase()}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-full border border-[#0e283e]/20 text-[#0e283e] transition-all ${canDec
+              ? 'cursor-pointer hover:border-[#0e283e] hover:bg-[#0e283e]/6 active:scale-95'
+              : 'cursor-not-allowed opacity-30'
+            }`}
+        >
+          <Minus className="h-3.5 w-3.5" strokeWidth={2.2} />
+        </button>
+
+        <span className="w-5 text-center text-[14px] font-bold text-[#142330] tabular-nums">
+          {value}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => canInc && onChange(value + 1)}
+          disabled={!canInc}
+          aria-label={`Increase ${label.toLowerCase()}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-full border border-[#0e283e]/20 text-[#0e283e] transition-all ${canInc
+              ? 'cursor-pointer hover:border-[#0e283e] hover:bg-[#0e283e]/6 active:scale-95'
+              : 'cursor-not-allowed opacity-30'
+            }`}
+        >
+          <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function PanelContent({ value, onChange, onClose }) {
+  const update = (key, next) => onChange({ ...value, [key]: next })
+  const isDefault = value.adults === 2 && value.children === 0
+
+  return (
+    <>
+      <div className="divide-y divide-[#0e283e]/8">
+        <StepperRow
+          label="Adults"
+          hint="Ages 13 or above"
+          value={value.adults}
+          min={LIMITS.adults.min}
+          max={LIMITS.adults.max}
+          onChange={(next) => update('adults', next)}
+        />
+        <StepperRow
+          label="Children"
+          hint="Ages 2 – 12"
+          value={value.children}
+          min={LIMITS.children.min}
+          max={LIMITS.children.max}
+          onChange={(next) => update('children', next)}
+        />
+      </div>
+
+      <div className="mt-3 flex items-center justify-between border-t border-[#0e283e]/8 pt-3">
+        <button
+          type="button"
+          onClick={() => onChange({ adults: 2, children: 0 })}
+          disabled={isDefault}
+          className={`text-[12.5px] font-medium transition-colors ${isDefault
+              ? 'cursor-default text-[#8b96a0]'
+              : 'cursor-pointer text-[#1a4468] underline underline-offset-2 hover:text-[#0e283e]'
+            }`}
+        >
+          Reset
+        </button>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="cursor-pointer rounded-full bg-[#102c44] px-5 py-2 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#1a4468] active:scale-[0.98]"
+        >
+          Done
+        </button>
+      </div>
+    </>
+  )
+}
+
+export default function GuestsPopover({ value, onChange, compact = false }) {
+  const [open, setOpen] = useState(false)
+  const wrapperRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+
+    const onClickOutside = (e) => {
+      if (compact) return
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+        setOpen(false)
+      }
+    }
+
+    if (compact) {
+      document.body.style.overflow = 'hidden'
+    }
+
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onClickOutside)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onClickOutside)
+    }
+  }, [open, compact])
+
+  const summary = formatGuestsSummary(value, compact)
+
+  return (
+    <div ref={wrapperRef} className={compact ? 'relative shrink-0' : 'relative min-w-0'}>
+      {/* Trigger Button */}
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={`Select guests, currently ${formatGuestsSummary(value)}`}
+        className={
+          compact
+              ? 'flex cursor-pointer items-center gap-1 px-2 text-left focus:outline-none'
+              : 'group flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:pl-4 sm:py-1'
+        }
+      >
+        <UserIcon
+          className={
+            compact
+              ? 'h-[14px] w-[14px] shrink-0 text-[#1b3a54]'
+              : 'h-[19px] w-[19px] shrink-0 text-[#1b3a54]'
+          }
+        />
+        <span
+          className={
+            compact
+              ? 'whitespace-nowrap leading-[12.5px]'
+              : 'flex min-w-0 flex-1 flex-col'
+          }
+        >
+          <span
+            className={
+              compact
+                ? 'block text-[9.5px] font-bold text-[#142330]'
+                : 'text-[12px] font-bold leading-tight text-[#142330]'
+            }
+          >
+            Guests
+          </span>
+          <span
+            className={
+              compact
+                ? 'block text-[8.5px] font-medium text-[#46535f]'
+                : 'truncate text-[12.5px] font-medium leading-snug text-[#46535f]'
+            }
+          >
+            {summary}
+          </span>
+        </span>
+        {!compact && (
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-[#626f7a] transition-transform duration-200 ${open ? 'rotate-180 text-[#0e283e]' : ''
+              }`}
+          />
+        )}
+      </button>
+
+      {/* Desktop Anchored Popover — opens cleanly ABOVE the booking bar */}
+      {open && !compact && (
+        <div
+          role="dialog"
+          aria-label="Select guests"
+          className="absolute bottom-[calc(100%+18px)] right-0 z-[80] w-[290px] rounded-[20px] border border-[#0e283e]/10 bg-white p-4 shadow-[0_20px_55px_rgba(10,31,50,0.24)]"
+        >
+          <PanelContent
+            value={value}
+            onChange={onChange}
+            onClose={() => setOpen(false)}
+          />
+        </div>
+      )}
+
+      {/* Mobile Bottom-Sheet Portal (never clipped by hero scale or overflow) */}
+      {open &&
+        compact &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select guests"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[120] flex items-end justify-center bg-[#091826]/55 backdrop-blur-[2px]"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[460px] rounded-t-[26px] border-t border-[#0e283e]/10 bg-white px-5 pb-7 pt-4 shadow-[0_-18px_50px_rgba(9,24,38,0.28)]"
+            >
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#0e283e]/15" />
+              <p className="mb-2 text-[15px] font-bold text-[#142330]">
+                Select Guests
+              </p>
+              <PanelContent
+                value={value}
+                onChange={onChange}
+                onClose={() => setOpen(false)}
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
+    </div>
+  )
+}

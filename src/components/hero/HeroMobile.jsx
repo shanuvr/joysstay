@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import GuestsPopover from './GuestsPopover'
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -7,7 +8,6 @@ import {
   JoysStayLogo,
   MenuIcon,
   PhoneIcon,
-  UserIcon,
 } from './Icons'
 import Sprig from './Sprig'
 
@@ -49,7 +49,7 @@ export default function HeroMobile() {
   const [tab, setTab] = useState('Book Your Stay')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
-  const [guests, setGuests] = useState('2 Adults')
+  const [guests, setGuests] = useState({ adults: 2, children: 0 })
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / W))
@@ -198,9 +198,8 @@ export default function HeroMobile() {
                   key={t}
                   type="button"
                   onClick={() => setTab(t)}
-                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold transition-colors ${
-                    tab === t ? 'bg-[#fbf9f5] text-[#0e283e]' : 'bg-white/10 text-white/90'
-                  }`}
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold transition-colors ${tab === t ? 'bg-[#fbf9f5] text-[#0e283e]' : 'bg-white/10 text-white/90'
+                    }`}
                 >
                   {t}
                 </button>
@@ -209,22 +208,7 @@ export default function HeroMobile() {
             <div className="flex h-[46px] items-center rounded-full bg-[#fbf9f5] py-1 pl-1 pr-1 text-[#16202a]">
               <DateField label="Check In" value={checkIn} onChange={setCheckIn} />
               <DateField label="Check Out" value={checkOut} min={checkIn} onChange={setCheckOut} />
-              <label className="flex shrink-0 cursor-pointer items-center gap-1 px-2">
-                <UserIcon className="h-[14px] w-[14px] shrink-0 text-[#1b3a54]" />
-                <span className="whitespace-nowrap leading-[12.5px]">
-                  <b className="block text-[9.5px] font-bold text-[#142330]">Guests</b>
-                  <select
-                    value={guests}
-                    onChange={(e) => setGuests(e.target.value)}
-                    aria-label="Guests"
-                    className="w-[46px] cursor-pointer appearance-none bg-transparent text-[8.5px] font-medium text-[#46535f] outline-none"
-                  >
-                    {['1 Adult', '2 Adults', '3 Adults', '4 Adults'].map((g) => (
-                      <option key={g}>{g}</option>
-                    ))}
-                  </select>
-                </span>
-              </label>
+              <GuestsPopover value={guests} onChange={setGuests} compact />
               <a
                 href="#rooms"
                 className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#1a4468] px-3 py-2.5 text-[9.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#12324d]"
