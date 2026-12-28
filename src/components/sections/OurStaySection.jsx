@@ -94,10 +94,14 @@ export default function OurStaySection() {
     return () => window.removeEventListener('resize', updateScrollState)
   }, [])
 
-  const scrollByCard = (dir) => {
+  const scrollByCard = (e, dir) => {
+    e.preventDefault()
+    e.stopPropagation()
     const el = trackRef.current
     if (!el) return
-    el.scrollBy({ left: dir * 228, behavior: 'smooth' })
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
+    const nextLeft = Math.max(0, Math.min(maxScroll, el.scrollLeft + dir * 228))
+    el.scrollTo({ left: nextLeft, behavior: 'smooth' })
   }
 
   return (
@@ -137,7 +141,7 @@ export default function OurStaySection() {
               <div className="flex items-center gap-2 md:hidden">
                 <button
                   type="button"
-                  onClick={() => scrollByCard(-1)}
+                  onClick={(e) => scrollByCard(e, -1)}
                   disabled={!canLeft}
                   aria-label="Scroll rooms left"
                   className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-forest/18 bg-white text-forest shadow-sm transition-all active:scale-95 ${
@@ -148,7 +152,7 @@ export default function OurStaySection() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollByCard(1)}
+                  onClick={(e) => scrollByCard(e, 1)}
                   disabled={!canRight}
                   aria-label="Scroll rooms right"
                   className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-forest text-white shadow-sm transition-all active:scale-95 ${

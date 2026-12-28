@@ -16,7 +16,7 @@ import {
 const W = 1536
 const H = 700
 
-const SLIDES = ['/pictures/hero_joysstay.jpg', '/pictures/room1.png', '/pictures/room2.png']
+const SLIDES = ['/pictures/room1.png', '/pictures/hero_joysstay.jpg', '/pictures/room2.png']
 
 const PHOTO =
   'M775,117 L1070,84 Q1096,81 1105,101 L1119,128 Q1129,149 1156,146 L1418,125 Q1455,123 1448,166 L1345,540 C1322,600 1225,646 1145,646 L698,560 Q636,542 645,480 L727,166 Q739,124 775,117 Z'
