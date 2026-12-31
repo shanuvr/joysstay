@@ -12,9 +12,10 @@ export const ROOMS = [
     tagline: 'Preferred by couples · Calm & spacious.',
     description:
       'A spacious 1 Bedroom Deluxe (102 m² / 1098 ft²) with a comfortable king bed, private bathroom with shower, individual air conditioning, free Wi-Fi, kettle, closet, and complimentary bottled water.',
-    image: '/pictures/room1/768264663.jpg',
+    image: '/pictures/room1/room1-front.png',
     alt: '1 Bedroom Deluxe at JoysStay with king bed, AC, and warm evening lighting',
     gallery: [
+      { src: '/pictures/room1/room1-front.png', alt: '1 Bedroom Deluxe front view at JoysStay' },
       { src: '/pictures/room1/768264663.jpg', alt: '1 Bedroom Deluxe main bedroom view with king bed and AC' },
       { src: '/pictures/room1/768264689.jpg', alt: '1 Bedroom Deluxe cozy corner and lighting' },
       { src: '/pictures/room1/768264741.jpg', alt: '1 Bedroom Deluxe room interior view' },
@@ -53,9 +54,10 @@ export const ROOMS = [
     tagline: 'Generous space with refined comfort.',
     description:
       'A well-appointed 1 Bedroom Superior (102 m² / 1098 ft²) featuring a king bed, flat-screen TV, kettle, closet, private bathroom with shower, individual air conditioning, free Wi-Fi, and complimentary bottled water.',
-    image: '/pictures/room2/768265525.jpg',
+    image: '/pictures/room2/room2-front.png',
     alt: '1 Bedroom Superior at JoysStay with king bed, TV, wardrobe, and kettle',
     gallery: [
+      { src: '/pictures/room2/room2-front.png', alt: '1 Bedroom Superior front view at JoysStay' },
       { src: '/pictures/room2/768265525.jpg', alt: '1 Bedroom Superior interior with wardrobe, TV, and electric kettle' },
       { src: '/pictures/room2/768265542.jpg', alt: '1 Bedroom Superior bedroom angle' },
       { src: '/pictures/room2/768265570.jpg', alt: '1 Bedroom Superior seating and lighting' },
@@ -94,9 +96,10 @@ export const ROOMS = [
     tagline: 'Cozy comfort for a relaxed Thrissur stay.',
     description:
       'Our Standard Room (102 m² / 1098 ft²) offers a comfortable queen bed, flat-screen TV, seating area, closet, private bathroom with shower, individual air conditioning, free Wi-Fi, kettle, and complimentary bottled water.',
-    image: '/pictures/room3/768261827.jpg',
+    image: '/pictures/room3/room3-front.png',
     alt: 'Standard Room at JoysStay with queen bed, TV, wardrobe, and seating area',
     gallery: [
+      { src: '/pictures/room3/room3-front.png', alt: 'Standard Room front view at JoysStay' },
       { src: '/pictures/room3/768261827.jpg', alt: 'Standard Room main view with queen bed, blue curtains, and TV' },
       { src: '/pictures/room3/768261869.jpg', alt: 'Standard Room interior seating angle' },
       { src: '/pictures/room3/768261900.jpg', alt: 'Standard Room wall TV and wardrobe area' },
@@ -134,9 +137,10 @@ export const ROOMS = [
     tagline: 'Preferred by couples · Calm & spacious.',
     description:
       'A spacious 1 Bedroom Deluxe (102 m² / 1098 ft²) with a comfortable king bed, private bathroom with shower, individual air conditioning, free Wi-Fi, kettle, closet, and complimentary bottled water.',
-    image: '/pictures/room4/768259858.jpg',
+    image: '/pictures/room4/room4-front.png',
     alt: '1 Bedroom Deluxe at JoysStay with king bed, navy runner, and warm drapes',
     gallery: [
+      { src: '/pictures/room4/room4-front.png', alt: '1 Bedroom Deluxe front view at JoysStay' },
       { src: '/pictures/room4/768259858.jpg', alt: '1 Bedroom Deluxe main bedroom view' },
       { src: '/pictures/room4/768260037.jpg', alt: '1 Bedroom Deluxe room angle' },
       { src: '/pictures/room4/768260112.jpg', alt: '1 Bedroom Deluxe interior seating' },
@@ -178,9 +182,10 @@ export const ROOMS = [
     tagline: 'Comfortable family room with kitchenette.',
     description:
       'A spacious Family Room (102 m² / 1098 ft²) with a private kitchenette, gas stove, sink, private bathroom with shower, air conditioning, free Wi-Fi, kettle, and complimentary bottled water.',
-    image: '/pictures/room5/23b463175033c36efbfa912549c79be0.webp',
+    image: '/pictures/room5/room5-front.png',
     alt: 'Family Room at JoysStay with private kitchenette and queen bed',
     gallery: [
+      { src: '/pictures/room5/room5-front.png', alt: 'Family Room front view at JoysStay' },
       { src: '/pictures/room5/23b463175033c36efbfa912549c79be0.webp', alt: 'Family Room with kitchenette and queen bed' },
       { src: '/pictures/room5/3c889d0ab195631be12555f05d597ca1.webp', alt: 'Family Room interior angle' },
       { src: '/pictures/room5/55d66e12a627a97be879c6278c7d10a1.webp', alt: 'Family Room kitchenette detail' },

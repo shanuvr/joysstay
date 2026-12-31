@@ -14,7 +14,7 @@ import Sprig from './Sprig'
 // Positions are pixels on a 390px-wide phone design, scaled to fit.
 const W = 390
 const H = 448
-const SLIDES = ['/pictures/room1.png', '/pictures/hero_joysstay.jpg', '/pictures/room2.png']
+const SLIDES = ['/pictures/room1/room1-front.png', '/pictures/lobby.png', '/pictures/room2/room2-front.png']
 const MOBILE_NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'Rooms', href: '/rooms' },

@@ -9,12 +9,12 @@ import {
 
 const GALLERY_ITEMS = [
   {
-    src: '/pictures/hero_joysstay.jpg',
-    title: 'Evening Entrance',
-    alt: 'JoysStay Boutique Rental Home illuminated entrance facade at twilight',
+    src: '/pictures/lobby.png',
+    title: 'Hotel Lobby',
+    alt: 'JoysStay welcoming lobby interior',
   },
   {
-    src: '/pictures/room1.png',
+    src: '/pictures/room1/room1-front.png',
     title: 'Deluxe Room',
     alt: 'Spacious deluxe room with crisp linens and navy accent pillows',
   },
@@ -24,12 +24,12 @@ const GALLERY_ITEMS = [
     alt: 'Warm welcoming lounge and reception area with evening lighting',
   },
   {
-    src: '/pictures/room2.png',
+    src: '/pictures/room2/room2-front.png',
     title: 'Family Suite',
     alt: 'Warmly lit family suite with dark wood curtains and king bed',
   },
   {
-    src: '/pictures/room3.jpg',
+    src: '/pictures/room3/room3-front.png',
     title: 'Cottage Room',
     alt: 'Cozy cottage room overlooking greenery with soft bedside sconces',
   },

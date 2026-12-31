@@ -265,9 +265,9 @@ function resolveRoomState({ roomBookings, now, today }) {
     return {
       status: 'departing',
       currentBooking: departing,
-      todayArrival: arriving || null,
+      todayArrival: null,
       todayDeparture: departing,
-      nextBooking: arriving || nextBooking,
+      nextBooking,
     }
   }
 
@@ -284,6 +284,7 @@ function resolveRoomState({ roomBookings, now, today }) {
   return {
     status: 'available',
     currentBooking: null,
+    activeBookings: [],
     todayArrival: null,
     todayDeparture: null,
     nextBooking,
@@ -475,12 +476,9 @@ function RoomStatusCard({ room, onSelect }) {
               <p className="truncate text-[10.5px] font-bold text-ink">
                 {getGuestName(room.todayDeparture)}
               </p>
-              <p className="mt-1 flex items-center gap-1 truncate text-[9px] text-ink-muted">
+              <p className="mt-0.5 flex items-center gap-1 truncate text-[9px] text-ink-muted">
                 <Clock className="h-2.5 w-2.5 shrink-0" />
                 Check-out by 11 AM
-                {room.todayArrival
-                  ? ` · next: ${getGuestName(room.todayArrival)}`
-                  : ''}
               </p>
             </>
           ) : (
@@ -826,17 +824,6 @@ function RoomStatusDrawer({ room, onClose }) {
                   </div>
                 ) : null}
 
-                {room.todayArrival && room.status === 'departing' ? (
-                  <div className="flex items-center gap-2.5 rounded-[14px] border border-[#bfd5e8] bg-[#f4f9fd] px-3 py-2">
-                    <LogIn className="h-3.5 w-3.5 shrink-0 text-[#1d4e74]" />
-                    <p className="min-w-0 flex-1 truncate text-[10px] font-semibold text-ink">
-                      <span className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#1d4e74]">
-                        Arriving today ·{' '}
-                      </span>
-                      {getGuestName(room.todayArrival)} · from 2:00 PM
-                    </p>
-                  </div>
-                ) : null}
               </>
             ) : (
               <section className="rounded-[16px] border border-[#b9dfc7] bg-gradient-to-br from-white to-[#eaf6ef] p-3.5 text-center">

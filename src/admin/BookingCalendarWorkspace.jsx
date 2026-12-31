@@ -85,13 +85,6 @@ function getGuestName(booking) {
   )
 }
 
-function findBookingOnDate(roomBookings, date) {
-  return roomBookings.find(
-    (booking) =>
-      booking?.stay?.checkIn <= date && booking?.stay?.checkOut > date,
-  )
-}
-
 function ModalShell({ title, subtitle, onClose, children }) {
   useEffect(() => {
     const handleKey = (event) => {
@@ -421,12 +414,19 @@ function NewBookingModal({ initialRoomId, initialDate, onClose, onSave, isRoomFr
 
 function BookingDetailModal({ room, booking, onClose, onCancel }) {
   const [confirming, setConfirming] = useState(false)
+
+  if (!booking) return null
+
   const guest = booking.guest || {}
   const stay = booking.stay || {}
   const nights = getNights(stay.checkIn, stay.checkOut)
 
   return (
-    <ModalShell subtitle="Reservation details" title={`Room ${room.number}`} onClose={onClose}>
+    <ModalShell
+      subtitle="Reservation details"
+      title={`Room ${room.number}`}
+      onClose={onClose}
+    >
       <div className="space-y-3 px-4 py-4">
         <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#0e283e]/10 bg-white p-3">
           <div className="min-w-0">
@@ -465,6 +465,12 @@ function BookingDetailModal({ room, booking, onClose, onCancel }) {
         </div>
 
         <div className="space-y-1.5 rounded-xl border border-[#0e283e]/10 bg-white px-3 py-2.5 text-[11px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-ink-muted">Booking ID</span>
+            <span className="font-mono text-[10px] font-semibold text-ink">
+              {booking.id || '—'}
+            </span>
+          </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-ink-muted">Stay</span>
             <span className="font-semibold text-ink">
@@ -648,12 +654,15 @@ export default function BookingCalendarWorkspace() {
     const map = new Map()
     gridDays.forEach((date) => {
       const rooms = ADMIN_ROOMS.map((room) => {
-        const booking = findBookingOnDate(assignedByRoom.get(room.id) || [], date)
-        return { room, booking }
+        const bookings = (assignedByRoom.get(room.id) || []).filter(
+          (booking) =>
+            booking?.stay?.checkIn <= date && booking?.stay?.checkOut > date,
+        )
+        return { room, bookings }
       })
       map.set(date, {
         rooms,
-        bookedCount: rooms.filter((item) => Boolean(item.booking)).length,
+        bookedCount: rooms.filter((item) => item.bookings.length > 0).length,
       })
     })
     return map
@@ -661,11 +670,12 @@ export default function BookingCalendarWorkspace() {
 
   const selectedRooms = useMemo(() => {
     return ADMIN_ROOMS.map((room) => {
-      const booking = findBookingOnDate(
-        assignedByRoom.get(room.id) || [],
-        selectedDate,
+      const bookings = (assignedByRoom.get(room.id) || []).filter(
+        (booking) =>
+          booking?.stay?.checkIn <= selectedDate &&
+          booking?.stay?.checkOut > selectedDate,
       )
-      return { room, booking }
+      return { room, bookings }
     })
   }, [assignedByRoom, selectedDate])
 
@@ -830,7 +840,7 @@ export default function BookingCalendarWorkspace() {
         </div>
 
         <div className="no-scrollbar overflow-x-auto">
-          <div className="mx-auto w-full max-w-[780px] overflow-hidden rounded-[14px] border border-[#0e283e]/8 bg-[#0e283e]/8">
+          <div className="mx-auto w-full max-w-[680px] overflow-hidden rounded-[14px] border border-[#0e283e]/8 bg-[#0e283e]/8 shadow-[0_2px_10px_rgba(14,40,62,0.05)]">
             <div className="grid grid-cols-7 gap-px bg-[#0e283e]/8">
               {WEEKDAYS.map((day) => (
                 <p
@@ -856,14 +866,14 @@ export default function BookingCalendarWorkspace() {
                 return (
                   <div
                     key={date}
-                    className={`relative min-h-[50px] transition sm:min-h-[64px] ${
+                    className={`relative min-h-[54px] transition-colors sm:min-h-[58px] ${
                       isSelected
-                        ? 'bg-[#eef4fa]'
+                        ? 'bg-[#e8f1fa]'
                         : isToday
-                          ? 'bg-[#fffbf2]'
+                          ? 'bg-[#fffbf2] hover:bg-[#fdf5e6]'
                           : inMonth
-                            ? 'bg-white hover:bg-[#faf8f3]'
-                            : 'bg-[#fbf9f5]'
+                            ? 'bg-white hover:bg-[#f7f3ea]'
+                            : 'bg-[#fbf9f5] hover:bg-[#f6f2ea]'
                     }`}
                   >
                     <button
@@ -875,36 +885,58 @@ export default function BookingCalendarWorkspace() {
                         year: 'numeric',
                       })}, ${bookedCount} of ${ADMIN_ROOMS.length} rooms booked`}
                       aria-pressed={isSelected}
-                      className={`flex h-full min-h-[50px] w-full cursor-pointer flex-col rounded-none p-0.5 text-left focus-visible:outline-none sm:min-h-[64px] sm:p-1.5 ${
+                      className={`flex h-full min-h-[54px] w-full cursor-pointer flex-col rounded-none p-1 text-left focus-visible:outline-none sm:min-h-[58px] sm:p-1.5 ${
                         isSelected ? 'ring-1 ring-inset ring-[#1a4468]/35' : ''
                       }`}
                     >
-                      <span
-                        className={`flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold transition sm:h-[19px] sm:w-[19px] sm:text-[10px] ${
-                          isSelected
-                            ? 'bg-[#0e283e] text-white'
-                            : isToday
-                              ? 'bg-[#e8ce9c] text-[#102c44]'
-                              : inMonth
-                                ? 'text-ink'
-                                : 'text-ink-muted/55'
-                        }`}
-                      >
-                        {Number(date.slice(8, 10))}
+                      <span className="flex items-center">
+                        <span
+                          className={`flex h-[18px] w-[18px] items-center justify-center rounded-full text-[9px] font-bold transition sm:h-5 sm:w-5 sm:text-[10.5px] ${
+                            isSelected
+                              ? 'bg-[#0e283e] text-white shadow-sm'
+                              : isToday
+                                ? 'bg-[#e8ce9c] text-[#102c44]'
+                                : inMonth
+                                  ? 'text-ink'
+                                  : 'text-ink-muted/55'
+                          }`}
+                        >
+                          {Number(date.slice(8, 10))}
+                        </span>
                       </span>
 
-                      <div className="mt-auto flex items-center justify-center gap-[2px] pt-1 sm:gap-[3px] sm:pt-1.5">
-                        {info.rooms.map(({ room, booking }) => (
-                          <span
-                            key={room.id}
-                            title={`Room ${room.number} · ${
-                              booking ? 'Booked' : 'Free'
-                            }`}
-                            className={`h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5 ${
-                              booking ? 'bg-[#c96d64]' : 'bg-[#c9e6d3]'
-                            }`}
-                          />
-                        ))}
+                      <div className="mt-auto flex flex-col items-center gap-1 pt-1">
+                        <div className="flex items-center justify-center gap-[3px]">
+                          {info.rooms.map(({ room, bookings: roomBookings }) => {
+                            const isBooked = roomBookings.length > 0
+                            return (
+                              <span
+                                key={room.id}
+                                title={`Room ${room.number} · ${
+                                  isBooked ? 'Booked' : 'Free'
+                                }`}
+                                className={`h-1.5 w-1.5 rounded-full transition sm:h-[7px] sm:w-[7px] ${
+                                  isBooked ? 'bg-[#c96d64]' : 'bg-[#c9e6d3]'
+                                }`}
+                              />
+                            )
+                          })}
+                        </div>
+                        <span
+                          className={`text-[7.5px] font-bold leading-none sm:text-[8px] ${
+                            bookedCount === 0
+                              ? 'text-[#2e7d5b]'
+                              : bookedCount === ADMIN_ROOMS.length
+                                ? 'text-[#b9564d]'
+                                : 'text-ink-muted'
+                          }`}
+                        >
+                          {bookedCount === 0
+                            ? 'Free'
+                            : bookedCount === ADMIN_ROOMS.length
+                              ? 'Full'
+                              : `${bookedCount}/${ADMIN_ROOMS.length}`}
+                        </span>
                       </div>
                     </button>
 
@@ -934,7 +966,8 @@ export default function BookingCalendarWorkspace() {
 
       <div className="rounded-[20px] border border-[#0e283e]/8 bg-white shadow-[0_8px_24px_rgba(14,40,62,0.05)]">
         <div className="grid grid-cols-2 gap-2 p-2 sm:gap-2.5 sm:p-2.5 xl:grid-cols-3 2xl:grid-cols-5">
-          {selectedRooms.map(({ room, booking }) => {
+          {selectedRooms.map(({ room, bookings: roomBookings }) => {
+            const booking = roomBookings[0] || null
             const isBooked = Boolean(booking)
             return (
               <button

@@ -18,8 +18,8 @@ export default function AdminLogin() {
       {/* Left Twilight Visual Panel (desktop) */}
       <aside className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-14">
         <img
-          src="/pictures/hero_joysstay.jpg"
-          alt="JoysStay Boutique Rental Home illuminated entrance at dusk"
+          src="/pictures/lobby.png"
+          alt="JoysStay welcoming lobby interior"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div

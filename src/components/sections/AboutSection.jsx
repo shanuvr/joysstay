@@ -60,8 +60,8 @@ export default function AboutSection() {
               {/* Primary large image */}
               <div className="absolute left-0 top-0 h-[84%] w-[78%] overflow-hidden rounded-[22px] bg-cream-soft shadow-[0_18px_42px_rgba(14,40,62,0.12)] sm:rounded-[28px]">
                 <img
-                  src="/pictures/hero_joysstay.jpg"
-                  alt="JoysStay Boutique Rental Home warm illuminated entrance at dusk"
+                  src="/pictures/lobby.png"
+                  alt="JoysStay welcoming lobby interior"
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                 />
@@ -70,7 +70,7 @@ export default function AboutSection() {
               {/* Top-right overlapping framed photo — positioned to keep the JoysStay sign clear */}
               <div className="absolute right-0 top-[20%] z-10 h-[40%] w-[39%] overflow-hidden rounded-[16px] border-[4px] border-cream bg-cream-soft shadow-[0_16px_36px_rgba(14,40,62,0.16)] sm:rounded-[22px] sm:border-[6px]">
                 <img
-                  src="/pictures/room1.png"
+                  src="/pictures/room1/room1-front.png"
                   alt="Bright deluxe bedroom at JoysStay with navy accents"
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
@@ -80,7 +80,7 @@ export default function AboutSection() {
               {/* Bottom overlapping framed photo */}
               <div className="absolute bottom-0 left-[29%] z-20 h-[37%] w-[47%] overflow-hidden rounded-[16px] border-[4px] border-cream bg-cream-soft shadow-[0_16px_36px_rgba(14,40,62,0.16)] sm:rounded-[20px] sm:border-[6px]">
                 <img
-                  src="/pictures/room3.jpg"
+                  src="/pictures/room3/room3-front.png"
                   alt="Cozy cottage room with warm bedside lighting at JoysStay"
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
