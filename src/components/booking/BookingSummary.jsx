@@ -28,21 +28,21 @@ export function BookingSummary({ room, stay, nights, pricing }) {
   const hasDates = Boolean(stay.checkIn && stay.checkOut && nights > 0)
 
   return (
-    <aside className="hidden w-[360px] shrink-0 flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#173e5e] via-[#102c44] to-[#0a1f32] p-5 text-white lg:flex lg:max-h-[calc(100vh-32px)] xl:w-[374px] xl:p-6">
+    <aside className="hidden w-[295px] shrink-0 flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#173e5e] via-[#102c44] to-[#0a1f32] p-5 text-white lg:flex lg:max-h-[calc(100vh-32px)] xl:w-[305px]">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#e2c693]">
+        <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#e2c693]">
           Your Stay
         </p>
-        <h2 className="mt-0.5 font-display text-[23px] font-medium leading-tight">
+        <h2 className="mt-0.5 font-display text-[21px] font-medium leading-tight">
           Booking Summary
         </h2>
 
         {room ? (
-          <div className="mt-4 flex items-center gap-3 rounded-[18px] border border-white/10 bg-white/[0.06] p-2.5">
+          <div className="mt-3.5 flex items-center gap-2.5 rounded-[16px] border border-white/10 bg-white/[0.06] p-2">
             <img
               src={room.image}
               alt={room.alt}
-              className="h-[68px] w-[88px] shrink-0 rounded-xl object-cover"
+              className="h-[58px] w-[76px] shrink-0 rounded-xl object-cover"
             />
             <div className="min-w-0">
               <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#e8ce9c]">
@@ -154,8 +154,8 @@ export function BookingSummary({ room, stay, nights, pricing }) {
 
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-white/10 pt-3">
         {[
-          [ShieldCheck, 'No online payment'],
-          [CreditCard, 'Pay at check-in'],
+          [ShieldCheck, 'Secure payment'],
+          [CreditCard, 'Cards, UPI & net banking'],
           [Sparkles, 'Instant confirmation'],
         ].map(([Icon, label]) => (
           <div

@@ -1,5 +1,6 @@
 import Lenis from 'lenis'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import HeroSection from '../components/hero/HeroSection'
 import AboutSection from '../components/sections/AboutSection'
 import AmenitiesSection from '../components/sections/AmenitiesSection'
@@ -11,6 +12,9 @@ import OurStaySection from '../components/sections/OurStaySection'
 import TestimonialsSection from '../components/sections/TestimonialsSection'
 
 export default function HomePage() {
+  const location = useLocation()
+  const lenisRef = useRef(null)
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.15,
@@ -20,6 +24,7 @@ export default function HomePage() {
       anchors: true,
       prevent: () => document.body.style.overflow === 'hidden',
     })
+    lenisRef.current = lenis
 
     let rafId = 0
     const raf = (time) => {
@@ -31,8 +36,23 @@ export default function HomePage() {
     return () => {
       window.cancelAnimationFrame(rafId)
       lenis.destroy()
+      lenisRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (!location.hash) return undefined
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(location.hash.slice(1))
+      if (!target) return
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { offset: -8 })
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 150)
+    return () => window.clearTimeout(timer)
+  }, [location.hash])
 
   return (
     <main className="min-h-screen overflow-x-clip bg-cream">

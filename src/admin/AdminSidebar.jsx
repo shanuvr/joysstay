@@ -1,4 +1,5 @@
 import {
+  Activity,
   BedDouble,
   CalendarCheck,
   LayoutDashboard,
@@ -15,7 +16,8 @@ const NAV_GROUPS = [
     title: 'Main',
     items: [
       { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
-      { id: 'bookings', label: 'Bookings', Icon: CalendarCheck, badge: 'New' },
+      { id: 'occupancy', label: 'Occupancy', Icon: Activity, badge: 'Live' },
+      { id: 'bookings', label: 'Bookings', Icon: CalendarCheck },
       { id: 'rooms', label: 'Rooms', Icon: BedDouble },
     ],
   },

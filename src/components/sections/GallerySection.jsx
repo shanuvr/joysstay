@@ -11,7 +11,7 @@ const GALLERY_ITEMS = [
   {
     src: '/pictures/hero_joysstay.jpg',
     title: 'Evening Entrance',
-    alt: 'JoysStay Boutique Homestay illuminated entrance facade at twilight',
+    alt: 'JoysStay Boutique Rental Home illuminated entrance facade at twilight',
   },
   {
     src: '/pictures/room1.png',

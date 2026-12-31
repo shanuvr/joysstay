@@ -1,9 +1,10 @@
 import { Menu } from 'lucide-react'
 import { useState } from 'react'
 import AdminSidebar from './AdminSidebar'
-import BookingsWorkspace from './BookingsWorkspace'
+import BookingCalendarWorkspace from './BookingCalendarWorkspace'
 import GuestsWorkspace from './GuestsWorkspace'
 import OverviewWorkspace from './OverviewWorkspace'
+import RoomStatusWorkspace from './RoomStatusWorkspace'
 import RoomsWorkspace from './RoomsWorkspace'
 import SettingsWorkspace from './SettingsWorkspace'
 
@@ -13,10 +14,15 @@ const TAB_META = {
     title: 'Welcome back',
     description: 'Track bookings, room status, and daily operations for JoysStay.',
   },
+  occupancy: {
+    eyebrow: 'Live operations',
+    title: 'Occupancy',
+    description: 'See which rooms are occupied, arriving, checking out, or free today.',
+  },
   bookings: {
     eyebrow: 'Reservations',
     title: 'Bookings',
-    description: 'Live room occupancy and guest booking details.',
+    description: 'Monthly booking calendar to mark rooms booked and manage reservations.',
   },
   rooms: {
     eyebrow: 'Inventory',
@@ -85,7 +91,8 @@ export default function AdminDashboardPage() {
 
         {/* Main Workspace */}
         <main className="flex-1 px-4 py-4 sm:px-8 sm:py-4">
-          {activeTab !== 'bookings' &&
+          {activeTab !== 'occupancy' &&
+            activeTab !== 'bookings' &&
             activeTab !== 'rooms' &&
             activeTab !== 'guests' &&
             activeTab !== 'settings' && (
@@ -96,8 +103,10 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'overview' ? (
             <OverviewWorkspace onNavigate={setActiveTab} />
+          ) : activeTab === 'occupancy' ? (
+            <RoomStatusWorkspace />
           ) : activeTab === 'bookings' ? (
-            <BookingsWorkspace />
+            <BookingCalendarWorkspace />
           ) : activeTab === 'rooms' ? (
             <RoomsWorkspace />
           ) : activeTab === 'guests' ? (

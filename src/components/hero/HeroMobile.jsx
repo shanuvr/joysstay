@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBooking } from '../../context/booking-context'
+import { useNavigate } from 'react-router-dom'
 import GuestsPopover from './GuestsPopover'
 import {
   ArrowLeftIcon,
@@ -17,7 +17,7 @@ const H = 448
 const SLIDES = ['/pictures/room1.png', '/pictures/hero_joysstay.jpg', '/pictures/room2.png']
 const MOBILE_NAV_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Rooms', href: '#rooms' },
+  { label: 'Rooms', href: '/rooms' },
   { label: 'Amenities', href: '#amenities' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'About', href: '#about' },
@@ -49,7 +49,7 @@ function DateField({ label, value, min, onChange }) {
 }
 
 export default function HeroMobile() {
-  const { openBooking } = useBooking()
+  const navigate = useNavigate()
   const box = useRef(null)
   const [scale, setScale] = useState(1)
   const [active, setActive] = useState(0)
@@ -90,9 +90,13 @@ export default function HeroMobile() {
 
   const go = (step) => setActive((i) => (i + step + SLIDES.length) % SLIDES.length)
 
-  const handleMobileNav = (label) => {
+  const handleMobileNav = (label, href, event) => {
     setActiveLink(label)
     setMenu(false)
+    if (href?.startsWith('/')) {
+      event?.preventDefault()
+      navigate(href)
+    }
   }
 
   const handleBook = () => {
@@ -105,7 +109,13 @@ export default function HeroMobile() {
       return
     }
     setBookingError('')
-    openBooking({ checkIn, checkOut, guests })
+    const params = new URLSearchParams({
+      checkIn,
+      checkOut,
+      adults: String(guests.adults),
+      children: String(guests.children),
+    })
+    navigate(`/rooms?${params.toString()}`)
   }
 
   return (
@@ -153,7 +163,7 @@ export default function HeroMobile() {
 
           {/* Hero Copy */}
           <p style={at(20, 78)} className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#e2c693]">
-            Boutique Homestay
+            Boutique Rental Home
           </p>
           <h1 style={at(20, 98)} className="whitespace-nowrap font-display text-[30px] font-medium leading-[33px] text-white">
             A Peaceful
@@ -163,7 +173,7 @@ export default function HeroMobile() {
             <span className="text-sage">Comfort</span>
           </h1>
           <p style={at(20, 208, { width: 132 })} className="text-[11px] leading-[16.5px] text-white/88">
-            A cozy homestay where thoughtful design meets genuine warm hospitality.
+            A cozy rental home where thoughtful design meets genuine warm hospitality.
           </p>
 
           {/* Slider Arrows & Counter */}
@@ -343,7 +353,9 @@ export default function HeroMobile() {
                     key={item.label}
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
-                    onClick={() => handleMobileNav(item.label)}
+                    onClick={(event) =>
+                      handleMobileNav(item.label, item.href, event)
+                    }
                     className={`flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-semibold transition-colors ${
                       isActive
                         ? 'bg-forest text-white'
@@ -372,7 +384,7 @@ export default function HeroMobile() {
                 type="button"
                 onClick={() => {
                   setMenu(false)
-                  openBooking()
+                  navigate('/rooms')
                 }}
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(14,40,62,0.22)] transition hover:bg-forest-deep active:scale-[0.99]"
               >

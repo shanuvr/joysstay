@@ -494,6 +494,9 @@ export default function GuestsWorkspace() {
   const [bookings, setBookings] = useState(readStoredBookings)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [sortBy, setSortBy] = useState('default')
   const [selectedGuestKey, setSelectedGuestKey] = useState(null)
 
   const refreshBookings = useCallback(() => {
@@ -516,10 +519,25 @@ export default function GuestsWorkspace() {
 
   const filteredGuests = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
-    return guests.filter((guest) => {
+    const hasDateFilter = Boolean(dateFrom || dateTo)
+
+    const list = guests.filter((guest) => {
       if (statusFilter !== 'all' && guest.status !== statusFilter) {
         return false
       }
+
+      if (hasDateFilter) {
+        const matchesDate = guest.bookings.some((booking) => {
+          const checkIn = booking?.stay?.checkIn
+          const checkOut = booking?.stay?.checkOut
+          if (!checkIn || !checkOut) return false
+          if (dateFrom && checkOut <= dateFrom) return false
+          if (dateTo && checkIn > dateTo) return false
+          return true
+        })
+        if (!matchesDate) return false
+      }
+
       if (!normalizedQuery) return true
 
       const searchable = [
@@ -539,10 +557,31 @@ export default function GuestsWorkspace() {
 
       return searchable.includes(normalizedQuery)
     })
-  }, [guests, query, statusFilter])
+
+    if (sortBy === 'default') return list
+
+    const sorted = [...list]
+    if (sortBy === 'recent') {
+      sorted.sort((a, b) =>
+        String(b.latestCheckIn).localeCompare(String(a.latestCheckIn)),
+      )
+    } else if (sortBy === 'name') {
+      sorted.sort((a, b) => a.fullName.localeCompare(b.fullName))
+    } else if (sortBy === 'spend') {
+      sorted.sort((a, b) => b.totalSpend - a.totalSpend)
+    } else if (sortBy === 'stays') {
+      sorted.sort((a, b) => b.stays - a.stays)
+    }
+    return sorted
+  }, [guests, query, statusFilter, dateFrom, dateTo, sortBy])
 
   const totalStays = guests.reduce((total, guest) => total + guest.stays, 0)
-  const hasFilters = Boolean(query.trim()) || statusFilter !== 'all'
+  const hasDateFilter = Boolean(dateFrom || dateTo)
+  const hasFilters =
+    Boolean(query.trim()) ||
+    statusFilter !== 'all' ||
+    hasDateFilter ||
+    sortBy !== 'default'
 
   const selectedGuest =
     guests.find((guest) => guest.key === selectedGuestKey) || null
@@ -552,6 +591,19 @@ export default function GuestsWorkspace() {
   const clearFilters = () => {
     setQuery('')
     setStatusFilter('all')
+    setDateFrom('')
+    setDateTo('')
+    setSortBy('default')
+  }
+
+  const handleDateFromChange = (value) => {
+    setDateFrom(value)
+    if (dateTo && value && dateTo < value) setDateTo('')
+  }
+
+  const handleDateToChange = (value) => {
+    setDateTo(value)
+    if (dateFrom && value && dateFrom > value) setDateFrom('')
   }
 
   return (
@@ -622,6 +674,68 @@ export default function GuestsWorkspace() {
             </div>
           </div>
         </div>
+
+        <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-[#0e283e]/6 pt-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="flex h-8 items-center gap-1.5 rounded-xl border border-[#0e283e]/12 bg-[#fbfaf7] px-2 transition focus-within:border-[#1a4468] focus-within:bg-white">
+              <CalendarDays className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#8f7443]" />
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                Stay
+              </span>
+              <input
+                type="date"
+                value={dateFrom}
+                max={dateTo || undefined}
+                onChange={(event) => handleDateFromChange(event.target.value)}
+                aria-label="Stay from date"
+                className="w-[96px] bg-transparent text-[10.5px] font-semibold text-ink outline-none [color-scheme:light]"
+              />
+            </label>
+            <span className="text-[9px] font-semibold text-ink-muted/60">to</span>
+            <label className="flex h-8 items-center gap-1.5 rounded-xl border border-[#0e283e]/12 bg-[#fbfaf7] px-2 transition focus-within:border-[#1a4468] focus-within:bg-white">
+              <CalendarDays className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#8f7443]" />
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={(event) => handleDateToChange(event.target.value)}
+                aria-label="Stay to date"
+                className="w-[96px] bg-transparent text-[10.5px] font-semibold text-ink outline-none [color-scheme:light]"
+              />
+            </label>
+            {hasDateFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDateFrom('')
+                  setDateTo('')
+                }}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#1a4468]/20 bg-[#edf3fa] px-2.5 text-[10px] font-semibold text-[#1a4468] transition hover:border-[#1a4468]/40"
+              >
+                <X className="h-3 w-3" />
+                Clear dates
+              </button>
+            )}
+          </div>
+
+          <label className="ml-auto flex h-8 items-center gap-1.5 rounded-xl border border-[#0e283e]/12 bg-[#fbfaf7] px-2.5 transition focus-within:border-[#1a4468] focus-within:bg-white">
+            <span className="text-[8.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+              Sort
+            </span>
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+              aria-label="Sort guests"
+              className="cursor-pointer bg-transparent text-[10.5px] font-semibold text-ink outline-none"
+            >
+              <option value="default">Suggested</option>
+              <option value="recent">Latest stay</option>
+              <option value="name">Name A–Z</option>
+              <option value="spend">Highest spend</option>
+              <option value="stays">Most stays</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       {guests.length === 0 ? (
@@ -646,7 +760,7 @@ export default function GuestsWorkspace() {
             No matching guests
           </p>
           <p className="mx-auto mt-1.5 max-w-[340px] text-[12px] leading-relaxed text-ink-muted">
-            Try a different name, email, or status filter.
+            Try a different name, email, stay date, or status filter.
           </p>
           {hasFilters && (
             <button

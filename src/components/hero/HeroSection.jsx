@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBooking } from '../../context/booking-context'
+import { Link } from 'react-router-dom'
 import HeroBookingBar from './HeroBookingBar'
 import HeroMobile from './HeroMobile'
 import Sprig from './Sprig'
@@ -28,16 +28,15 @@ const FEATURES = [
 ]
 
 const LINKS = [
-  ['Rooms', 678],
-  ['Amenities', 781],
-  ['Gallery', 884],
-  ['About', 975],
+  ['Rooms', '/rooms', 678],
+  ['Amenities', '#amenities', 781],
+  ['Gallery', '#gallery', 884],
+  ['About', '#about', 975],
 ]
 
 const at = (left, top, extra) => ({ position: 'absolute', left, top, ...extra })
 
 function HeroDesktop() {
-  const { openBooking } = useBooking()
   const box = useRef(null)
   const [scale, setScale] = useState(1)
   const [active, setActive] = useState(0)
@@ -123,16 +122,27 @@ function HeroDesktop() {
         >
           Home
         </a>
-        {LINKS.map(([label, x]) => (
-          <a
-            key={label}
-            href={`#${label.toLowerCase()}`}
-            style={at(x, 26, { transform: 'translateX(-50%)' })}
-            className="text-[14px] font-semibold leading-[22px] text-ink"
-          >
-            {label}
-          </a>
-        ))}
+        {LINKS.map(([label, href, x]) =>
+          href.startsWith('/') ? (
+            <Link
+              key={label}
+              to={href}
+              style={at(x, 26, { transform: 'translateX(-50%)' })}
+              className="text-[14px] font-semibold leading-[22px] text-ink transition-colors hover:text-forest"
+            >
+              {label}
+            </Link>
+          ) : (
+            <a
+              key={label}
+              href={href}
+              style={at(x, 26, { transform: 'translateX(-50%)' })}
+              className="text-[14px] font-semibold leading-[22px] text-ink"
+            >
+              {label}
+            </a>
+          ),
+        )}
 
         <a href="#contact" style={at(1151, 19)} className="flex items-center gap-2.5 text-[14px] font-medium text-ink">
           <span className="flex h-[35px] w-[35px] items-center justify-center rounded-full border border-black/15 bg-white/75 text-forest">
@@ -140,18 +150,17 @@ function HeroDesktop() {
           </span>
           Contact Us
         </a>
-        <button
-          type="button"
-          onClick={() => openBooking({})}
+        <Link
+          to="/rooms"
           style={at(1298, 15, { width: 153, height: 43 })}
           className="flex cursor-pointer items-center justify-center gap-3 rounded-full border border-forest text-[14px] font-semibold text-ink transition-colors hover:bg-forest hover:text-white"
         >
           Book Room <ArrowRightIcon className="h-4 w-4" />
-        </button>
+        </Link>
 
         {/* copy */}
         <p style={at(101, 134)} className="text-[13px] font-semibold uppercase leading-[18px] tracking-[0.24em] text-[#e2c693]">
-          Boutique Homestay
+          Boutique Rental Home
         </p>
         <h1 style={at(101, 166)} className="whitespace-nowrap font-display text-[64px] font-medium leading-[65px] text-white">
           A Peaceful
@@ -159,7 +168,7 @@ function HeroDesktop() {
           Stay in <span className="text-sage">Comfort</span>
         </h1>
         <p style={at(101, 309, { width: 400 })} className="text-[19px] leading-[27px] text-white/88">
-          A cozy homestay where thoughtful design meets genuine warm hospitality.
+          A cozy rental home where thoughtful design meets genuine warm hospitality.
         </p>
 
         {FEATURES.map(({ label, Icon, x }) => (

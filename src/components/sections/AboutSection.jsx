@@ -48,7 +48,7 @@ export default function AboutSection() {
               from Home
             </h2>
             <p className="mt-3 text-[14px] leading-[1.64] text-ink-muted sm:mt-4 sm:text-[15.5px]">
-              JoysStay is a boutique homestay thoughtfully designed for travelers
+              JoysStay is a boutique rental home thoughtfully designed for travelers
               who value comfort, privacy, and a peaceful stay paired with genuine
               warmth and hospitality.
             </p>
@@ -61,7 +61,7 @@ export default function AboutSection() {
               <div className="absolute left-0 top-0 h-[84%] w-[78%] overflow-hidden rounded-[22px] bg-cream-soft shadow-[0_18px_42px_rgba(14,40,62,0.12)] sm:rounded-[28px]">
                 <img
                   src="/pictures/hero_joysstay.jpg"
-                  alt="JoysStay Boutique Homestay warm illuminated entrance at dusk"
+                  alt="JoysStay Boutique Rental Home warm illuminated entrance at dusk"
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                 />

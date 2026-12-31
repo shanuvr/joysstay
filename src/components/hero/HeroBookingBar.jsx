@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useBooking } from '../../context/booking-context'
+import { useNavigate } from 'react-router-dom'
 import GuestsPopover from './GuestsPopover'
 import { ArrowRightIcon, CalendarIcon } from './Icons'
 
@@ -14,7 +14,7 @@ function formatShortDate(iso) {
 }
 
 export default function HeroBookingBar({ onSubmit }) {
-  const { openBooking } = useBooking()
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('book')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
@@ -51,7 +51,13 @@ export default function HeroBookingBar({ onSubmit }) {
     onSubmit?.(payload)
     setFeedback(null)
     window.clearTimeout(window.__joysstayToastTimer)
-    openBooking({ checkIn, checkOut, guests })
+    const params = new URLSearchParams({
+      checkIn,
+      checkOut,
+      adults: String(guests.adults),
+      children: String(guests.children),
+    })
+    navigate(`/rooms?${params.toString()}`)
   }
 
   return (

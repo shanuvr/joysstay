@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ROOMS } from '../../data/rooms'
 import {
   ArrowLeftIcon,
@@ -21,12 +22,18 @@ function RoomCard({ room, saved, onToggleSave }) {
     <article className="group flex w-[216px] shrink-0 snap-start flex-col rounded-[18px] border border-[#0e283e]/6 bg-white p-1.5 shadow-[0_10px_28px_rgba(14,40,62,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(14,40,62,0.12)] md:w-auto md:shrink md:rounded-[22px] md:p-2.5">
       {/* Photo Frame */}
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[13px] bg-cream-soft md:rounded-[16px]">
-        <img
-          src={room.image}
-          alt={room.alt}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
+        <Link
+          to={`/rooms#room-${room.id}`}
+          aria-label={`View and book ${room.name}`}
+          className="block h-full w-full"
+        >
+          <img
+            src={room.image}
+            alt={room.alt}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        </Link>
         <button
           type="button"
           aria-label={saved ? `Remove ${room.name} from saved` : `Save ${room.name}`}
@@ -45,9 +52,14 @@ function RoomCard({ room, saved, onToggleSave }) {
       {/* Card Content */}
       <div className="flex flex-1 flex-col justify-between px-1.5 pb-1.5 pt-2.5 md:px-2 md:pb-2 md:pt-3.5">
         {/* Row 1: Title + Price */}
-        <div className="flex items-baseline justify-between gap-1.5">
-          <h3 className="whitespace-nowrap text-[14px] font-bold leading-snug tracking-[-0.015em] text-ink md:text-[16px] xl:text-[17px]">
-            {room.name}
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="min-w-0 truncate text-[13px] font-bold leading-snug tracking-[-0.015em] text-ink md:text-[14.5px] xl:text-[15.5px]">
+            <Link
+              to={`/rooms#room-${room.id}`}
+              className="transition-colors hover:text-forest"
+            >
+              {room.name}
+            </Link>
           </h3>
           <span className="shrink-0 whitespace-nowrap text-[13px] font-bold leading-snug text-forest tabular-nums md:text-[15px] xl:text-[16.5px]">
             {formatINR(room.price)}
@@ -144,13 +156,13 @@ export default function OurStaySection() {
 
             {/* Action row: Explore Rooms CTA + Mobile Scroll Arrows */}
             <div className="flex w-full items-center justify-between gap-3 sm:w-auto lg:w-full">
-              <a
-                href="#hero-booking-anchor"
+              <Link
+                to="/rooms"
                 className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-forest/70 bg-transparent px-5 py-2 text-[13.5px] font-semibold text-ink transition-all duration-200 hover:border-forest hover:bg-forest hover:text-white active:scale-[0.98] sm:px-6 sm:py-2.5 sm:text-[14px]"
               >
                 <span>Explore Rooms</span>
                 <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </a>
+              </Link>
 
               {/* Mobile Scroll Hint Arrow Buttons */}
               <div className="flex items-center gap-2 md:hidden">
@@ -186,7 +198,7 @@ export default function OurStaySection() {
             onScroll={updateScrollState}
             className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:flex-1 md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:gap-5"
           >
-            {ROOMS.map((room) => (
+            {ROOMS.slice(0, 3).map((room) => (
               <RoomCard
                 key={room.id}
                 room={room}

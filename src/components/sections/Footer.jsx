@@ -1,4 +1,5 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   FacebookIcon,
   InstagramIcon,
@@ -7,7 +8,7 @@ import {
 
 const QUICK_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Rooms', href: '#rooms' },
+  { label: 'Rooms', to: '/rooms' },
   { label: 'Amenities', href: '#amenities' },
   { label: 'Gallery', href: '#gallery' },
 ]
@@ -15,7 +16,7 @@ const QUICK_LINKS = [
 const ABOUT_LINKS = [
   { label: 'About JoysStay', href: '#about' },
   { label: 'Guest Stories', href: '#reviews' },
-  { label: 'Book a Room', href: '#hero-booking-anchor' },
+  { label: 'Book a Room', to: '/rooms' },
 ]
 
 // Replace these placeholder URLs with your real social profile links.
@@ -26,13 +27,16 @@ const SOCIALS = [
 ]
 
 export default function Footer() {
+  const { pathname } = useLocation()
+  const hashHref = (hash) => (pathname === '/' ? hash : `/${hash}`)
+
   return (
     <footer className="w-full bg-[#0b1f31] text-white">
       <div className="mx-auto max-w-[1536px] px-4 pb-6 pt-9 sm:px-8 sm:pt-11 lg:px-10 lg:pt-12 xl:px-14">
         <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-[1.4fr_0.85fr_0.85fr_1.2fr_0.95fr] lg:gap-8">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-            <a href="#home" className="inline-flex items-center">
+            <a href={hashHref('#home')} className="inline-flex items-center">
               <img
                 src="/pictures/joysstay-logo-white.png"
                 alt="JoysStay — Comfort Stay Always"
@@ -40,7 +44,7 @@ export default function Footer() {
               />
             </a>
             <p className="mt-2.5 max-w-[270px] text-[13px] leading-[1.6] text-white/65">
-              A boutique homestay designed for comfort, privacy, and warm hospitality.
+              A boutique rental home designed for comfort, privacy, and warm hospitality.
             </p>
           </div>
 
@@ -52,12 +56,21 @@ export default function Footer() {
             <ul className="mt-2.5 space-y-2 text-[13px] text-white/75">
               {QUICK_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="transition-colors hover:text-white"
-                  >
-                    {link.label}
-                  </a>
+                  {link.to ? (
+                    <Link
+                      to={link.to}
+                      className="transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={hashHref(link.href)}
+                      className="transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -71,12 +84,21 @@ export default function Footer() {
             <ul className="mt-2.5 space-y-2 text-[13px] text-white/75">
               {ABOUT_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="transition-colors hover:text-white"
-                  >
-                    {link.label}
-                  </a>
+                  {link.to ? (
+                    <Link
+                      to={link.to}
+                      className="transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={hashHref(link.href)}
+                      className="transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

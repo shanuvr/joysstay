@@ -3,7 +3,7 @@ import { ArrowRightIcon, CloseIcon, JoysStayLogo, MenuIcon, PhoneIcon } from './
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home', active: true },
-  { label: 'Rooms', href: '#rooms', active: false },
+  { label: 'Rooms', href: '/rooms', active: false },
   { label: 'Amenities', href: '#amenities', active: false },
   { label: 'Gallery', href: '#gallery', active: false },
   { label: 'About', href: '#about', active: false },

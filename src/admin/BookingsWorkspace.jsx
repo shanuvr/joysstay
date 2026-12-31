@@ -783,7 +783,9 @@ function BookingDetails({ booking }) {
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-[#0e283e]/8 pt-2.5">
             <span className="font-semibold text-ink">
-              Total payable at check-in
+              {!booking.payment || booking.payment === 'Pay at check-in'
+                ? 'Total payable at check-in'
+                : 'Total paid'}
             </span>
             <span className="font-display text-[20px] font-semibold text-forest tabular-nums">
               {formatINR(pricing.total)}
@@ -792,7 +794,10 @@ function BookingDetails({ booking }) {
         </div>
         <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#eef7f1] px-3 py-2 text-[11px] font-medium text-[#1f6b48]">
           <ShieldCheck className="h-4 w-4 shrink-0" />
-          {booking.payment || 'Pay at check-in'} · No online payment taken
+          {booking.payment || 'Pay at check-in'}
+          {!booking.payment || booking.payment === 'Pay at check-in'
+            ? ' · No online payment taken'
+            : ' · Paid online'}
         </div>
         <p className="mt-3 text-[10.5px] text-ink-muted">
           Booked on {formatBookedOn(booking.createdAt)}

@@ -107,7 +107,14 @@ function PanelContent({ value, onChange, onClose }) {
   )
 }
 
-export default function GuestsPopover({ value, onChange, compact = false }) {
+export default function GuestsPopover({
+  value,
+  onChange,
+  compact = false,
+  variant = 'default',
+  placement = 'top',
+}) {
+  const isField = variant === 'field'
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
 
@@ -152,16 +159,24 @@ export default function GuestsPopover({ value, onChange, compact = false }) {
         className={
           compact
               ? 'flex cursor-pointer items-center gap-1 px-2 text-left focus:outline-none'
-              : 'group flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:pl-4 sm:py-1'
+              : isField
+                ? 'group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#fbf9f5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:rounded-none sm:px-2 sm:py-2'
+                : 'group flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:pl-4 sm:py-1'
         }
       >
-        <UserIcon
-          className={
-            compact
-              ? 'h-[14px] w-[14px] shrink-0 text-[#1b3a54]'
-              : 'h-[19px] w-[19px] shrink-0 text-[#1b3a54]'
-          }
-        />
+        {isField ? (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#edf3fa] text-[#1a4468]">
+            <UserIcon className="h-4 w-4" />
+          </span>
+        ) : (
+          <UserIcon
+            className={
+              compact
+                ? 'h-[14px] w-[14px] shrink-0 text-[#1b3a54]'
+                : 'h-[19px] w-[19px] shrink-0 text-[#1b3a54]'
+            }
+          />
+        )}
         <span
           className={
             compact
@@ -173,7 +188,9 @@ export default function GuestsPopover({ value, onChange, compact = false }) {
             className={
               compact
                 ? 'block text-[9.5px] font-bold text-[#142330]'
-                : 'text-[12px] font-bold leading-tight text-[#142330]'
+                : isField
+                  ? 'text-[9.5px] font-bold uppercase tracking-[0.1em] leading-tight text-ink-muted'
+                  : 'text-[12px] font-bold leading-tight text-[#142330]'
             }
           >
             Guests
@@ -182,7 +199,9 @@ export default function GuestsPopover({ value, onChange, compact = false }) {
             className={
               compact
                 ? 'block text-[8.5px] font-medium text-[#46535f]'
-                : 'truncate text-[12.5px] font-medium leading-snug text-[#46535f]'
+                : isField
+                  ? 'truncate text-[12px] font-semibold leading-snug text-ink'
+                  : 'truncate text-[12.5px] font-medium leading-snug text-[#46535f]'
             }
           >
             {summary}
@@ -201,7 +220,11 @@ export default function GuestsPopover({ value, onChange, compact = false }) {
         <div
           role="dialog"
           aria-label="Select guests"
-          className="absolute bottom-[calc(100%+18px)] right-0 z-[80] w-[290px] rounded-[20px] border border-[#0e283e]/10 bg-white p-4 shadow-[0_20px_55px_rgba(10,31,50,0.24)]"
+          className={`absolute z-[80] w-[290px] rounded-[20px] border border-[#0e283e]/10 bg-white p-4 shadow-[0_20px_55px_rgba(10,31,50,0.24)] ${
+            placement === 'bottom'
+              ? 'left-0 top-[calc(100%+10px)] sm:left-auto sm:right-0'
+              : 'bottom-[calc(100%+18px)] right-0'
+          }`}
         >
           <PanelContent
             value={value}

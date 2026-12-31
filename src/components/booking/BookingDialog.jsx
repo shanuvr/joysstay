@@ -4,30 +4,27 @@ import { ArrowLeft, ArrowRight, Check, ShieldCheck, X } from 'lucide-react'
 import { ROOMS } from '../../data/rooms'
 import {
   computePricing,
-  formatGuestBreakdown,
-  formatINR,
-  formatLongDate,
   generateBookingId,
   getNights,
   getRoomCapacity,
   isValidEmail,
   isValidMobile,
-  isValidPincode,
   todayISO,
 } from '../../utils/booking'
+import { downloadBookingPdf } from '../../utils/bookingPdf'
 import { BookingSummary, MobileStaySummary } from './BookingSummary'
 import {
   GuestDetailsStep,
-  MobileStep,
+  PaymentStep,
   ReviewStep,
   StayStep,
   SuccessStep,
 } from './BookingSteps'
 
 const STEPS = [
-  { id: 1, label: 'Mobile' },
+  { id: 1, label: 'Guest' },
   { id: 2, label: 'Stay & Room' },
-  { id: 3, label: 'Guest Details' },
+  { id: 3, label: 'Payment' },
   { id: 4, label: 'Review' },
 ]
 
@@ -35,19 +32,34 @@ const GUEST_FIELD_IDS = {
   firstName: 'guest-first-name',
   lastName: 'guest-last-name',
   email: 'guest-email',
-  address: 'guest-address',
-  city: 'guest-city',
-  state: 'guest-state',
-  pincode: 'guest-pincode',
   country: 'guest-country',
+  mobile: 'guest-mobile',
 }
 
-function createEmptyOtp() {
-  return Array(6).fill('')
+const PAYMENT_FIELD_IDS = {
+  cardName: 'payment-card-name',
+  cardNumber: 'payment-card-number',
+  cardExpiry: 'payment-card-expiry',
+  cardCvc: 'payment-card-cvc',
+  upiId: 'payment-upi',
+  bank: 'payment-bank',
 }
 
-function generateOtp() {
-  return String(Math.floor(100000 + Math.random() * 900000))
+function getPaymentLabel(payment) {
+  switch (payment.method) {
+    case 'card':
+      return `Card ending ${payment.card.number.slice(-4) || '••••'}`
+    case 'upi':
+      return `UPI · ${payment.upiId.trim()}`
+    case 'wallet':
+      return payment.wallet || 'Digital payment'
+    case 'netbanking':
+      return `${payment.bank || 'Bank'} (Net Banking)`
+    case 'checkin':
+      return 'Pay at check-in'
+    default:
+      return 'Pay at check-in'
+  }
 }
 
 export default function BookingDialog({ initial, onClose }) {
@@ -56,21 +68,13 @@ export default function BookingDialog({ initial, onClose }) {
   const overlayRef = useRef(null)
   const scrollRef = useRef(null)
 
-  const [mobile, setMobile] = useState('')
-  const [mobileError, setMobileError] = useState('')
-  const [otpSent, setOtpSent] = useState(false)
-  const [otpDigits, setOtpDigits] = useState(createEmptyOtp)
-  const [otpError, setOtpError] = useState('')
-  const [generatedOtp, setGeneratedOtp] = useState('')
-  const [resendIn, setResendIn] = useState(0)
-  const [mobileVerified, setMobileVerified] = useState(false)
+  const initialRoomId =
+    initial?.roomId && ROOMS.some((room) => room.id === initial.roomId)
+      ? initial.roomId
+      : ''
 
   const [stay, setStay] = useState(() => {
     const initialGuests = initial?.guests || {}
-    const requestedRoomId =
-      initial?.roomId && ROOMS.some((room) => room.id === initial.roomId)
-        ? initial.roomId
-        : ''
 
     return {
       checkIn: initial?.checkIn || '',
@@ -85,24 +89,29 @@ export default function BookingDialog({ initial, onClose }) {
           Math.max(0, Number(initialGuests.children) || 0),
         ),
       },
-      roomId: requestedRoomId,
+      roomId: initialRoomId,
     }
   })
   const [stayError, setStayError] = useState('')
 
+  const [mobile, setMobile] = useState('')
   const [guest, setGuest] = useState({
     firstName: '',
     lastName: '',
     email: '',
-    address: '',
-    city: '',
-    state: '',
-    pincode: '',
     country: 'India',
-    arrivalTime: '',
-    requests: '',
   })
   const [detailsErrors, setDetailsErrors] = useState({})
+
+  const [payment, setPayment] = useState({
+    method: 'card',
+    card: { name: '', number: '', expiry: '', cvc: '' },
+    upiId: '',
+    wallet: '',
+    bank: '',
+  })
+  const [paymentErrors, setPaymentErrors] = useState({})
+
   const [consent, setConsent] = useState(false)
   const [consentError, setConsentError] = useState('')
 
@@ -126,79 +135,18 @@ export default function BookingDialog({ initial, onClose }) {
   }, [onClose])
 
   useEffect(() => {
-    if (!otpSent || resendIn <= 0) return undefined
-    const timer = window.setTimeout(() => {
-      setResendIn((current) => (current <= 1 ? 0 : current - 1))
-    }, 1000)
-    return () => window.clearTimeout(timer)
-  }, [otpSent, resendIn])
-
-  useEffect(() => {
     overlayRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [step, confirmed])
 
   const handleMobileChange = (value) => {
     setMobile(value.replace(/\D/g, '').slice(0, 10))
-    if (mobileError) setMobileError('')
-  }
-
-  const sendOtp = () => {
-    if (!isValidMobile(mobile)) {
-      setMobileError(
-        'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.',
-      )
-      return
-    }
-    setGeneratedOtp(generateOtp())
-    setOtpSent(true)
-    setOtpDigits(createEmptyOtp())
-    setOtpError('')
-    setMobileError('')
-    setResendIn(30)
-  }
-
-  const handleResendOtp = () => {
-    if (resendIn > 0) return
-    setGeneratedOtp(generateOtp())
-    setOtpDigits(createEmptyOtp())
-    setOtpError('')
-    setResendIn(30)
-  }
-
-  const handleOtpChange = (next) => {
-    setOtpDigits(next)
-    if (otpError) setOtpError('')
-  }
-
-  const handleUseDemoOtp = () => {
-    if (!generatedOtp) return
-    setOtpDigits(generatedOtp.split(''))
-    setOtpError('')
-  }
-
-  const handleChangeNumber = () => {
-    setOtpSent(false)
-    setMobileVerified(false)
-    setOtpDigits(createEmptyOtp())
-    setGeneratedOtp('')
-    setOtpError('')
-    setResendIn(0)
-  }
-
-  const verifyOtp = () => {
-    const code = otpDigits.join('')
-    if (code.length !== 6) {
-      setOtpError('Enter the complete 6-digit OTP.')
-      return
-    }
-    if (code !== generatedOtp) {
-      setOtpError('That code doesn’t match. Please check and try again.')
-      return
-    }
-    setMobileVerified(true)
-    setOtpError('')
-    setStep(2)
+    setDetailsErrors((previous) => {
+      if (!previous.mobile) return previous
+      const next = { ...previous }
+      delete next.mobile
+      return next
+    })
   }
 
   const handleDateChange = (field, value) => {
@@ -250,9 +198,7 @@ export default function BookingDialog({ initial, onClose }) {
   }
 
   const handleGuestChange = (field, value) => {
-    const nextValue =
-      field === 'pincode' ? value.replace(/\D/g, '').slice(0, 6) : value
-    setGuest((previous) => ({ ...previous, [field]: nextValue }))
+    setGuest((previous) => ({ ...previous, [field]: value }))
     setDetailsErrors((previous) => {
       if (!previous[field]) return previous
       const next = { ...previous }
@@ -272,20 +218,104 @@ export default function BookingDialog({ initial, onClose }) {
     if (!isValidEmail(guest.email.trim())) {
       errors.email = 'Enter a valid email address.'
     }
-    if (guest.address.trim().length < 5) {
-      errors.address = 'Enter your full address.'
-    }
-    if (!guest.city.trim()) {
-      errors.city = 'Enter your city.'
-    }
-    if (!guest.state.trim()) {
-      errors.state = 'Enter your state.'
-    }
-    if (!isValidPincode(guest.pincode.trim())) {
-      errors.pincode = 'Enter a valid 6-digit PIN code.'
-    }
     if (!guest.country.trim()) {
-      errors.country = 'Enter your country.'
+      errors.country = 'Select your country/region of residence.'
+    }
+    if (!isValidMobile(mobile)) {
+      errors.mobile =
+        'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.'
+    }
+    return errors
+  }
+
+  const handlePaymentMethodChange = (method) => {
+    setPayment((previous) => ({ ...previous, method }))
+    setPaymentErrors({})
+  }
+
+  const handleCardChange = (field, value) => {
+    let next = value
+    if (field === 'number') next = value.replace(/\D/g, '').slice(0, 16)
+    if (field === 'expiry') next = value.replace(/\D/g, '').slice(0, 4)
+    if (field === 'cvc') next = value.replace(/\D/g, '').slice(0, 4)
+    setPayment((previous) => ({
+      ...previous,
+      card: { ...previous.card, [field]: next },
+    }))
+    setPaymentErrors((previous) => {
+      if (Object.keys(previous).length === 0) return previous
+      const nextErrors = { ...previous }
+      const errorKey =
+        field === 'name'
+          ? 'cardName'
+          : field === 'number'
+            ? 'cardNumber'
+            : field === 'expiry'
+              ? 'cardExpiry'
+              : 'cardCvc'
+      delete nextErrors[errorKey]
+      return nextErrors
+    })
+  }
+
+  const handleUpiChange = (value) => {
+    setPayment((previous) => ({ ...previous, upiId: value }))
+    setPaymentErrors((previous) => {
+      if (!previous.upiId) return previous
+      const next = { ...previous }
+      delete next.upiId
+      return next
+    })
+  }
+
+  const handleWalletChange = (value) => {
+    setPayment((previous) => ({ ...previous, wallet: value }))
+    setPaymentErrors((previous) => {
+      if (!previous.wallet) return previous
+      const next = { ...previous }
+      delete next.wallet
+      return next
+    })
+  }
+
+  const handleBankChange = (value) => {
+    setPayment((previous) => ({ ...previous, bank: value }))
+    setPaymentErrors((previous) => {
+      if (!previous.bank) return previous
+      const next = { ...previous }
+      delete next.bank
+      return next
+    })
+  }
+
+  const validatePayment = () => {
+    const errors = {}
+    if (payment.method === 'card') {
+      const digits = payment.card.number.replace(/\D/g, '')
+      const month = Number(payment.card.expiry.slice(0, 2))
+      if (payment.card.name.trim().length < 2) {
+        errors.cardName = 'Enter the name on your card.'
+      }
+      if (digits.length < 16) {
+        errors.cardNumber = 'Enter a valid 16-digit card number.'
+      }
+      if (payment.card.expiry.length !== 4 || month < 1 || month > 12) {
+        errors.cardExpiry = 'Enter a valid expiry date (MM/YY).'
+      }
+      if (!/^\d{3,4}$/.test(payment.card.cvc)) {
+        errors.cardCvc = 'Enter a valid CVC/CVV.'
+      }
+    }
+    if (payment.method === 'upi') {
+      if (!/^[\w.-]{2,}@[\w.-]{2,}$/.test(payment.upiId.trim())) {
+        errors.upiId = 'Enter a valid UPI ID (e.g. yourname@bank).'
+      }
+    }
+    if (payment.method === 'wallet' && !payment.wallet) {
+      errors.wallet = 'Choose a wallet to continue.'
+    }
+    if (payment.method === 'netbanking' && !payment.bank) {
+      errors.bank = 'Choose your bank to continue.'
     }
     return errors
   }
@@ -304,13 +334,13 @@ export default function BookingDialog({ initial, onClose }) {
         firstName: guest.firstName.trim(),
         lastName: guest.lastName.trim(),
         email: guest.email.trim(),
-        address: guest.address.trim(),
-        city: guest.city.trim(),
-        state: guest.state.trim(),
-        pincode: guest.pincode.trim(),
         country: guest.country.trim(),
-        arrivalTime: guest.arrivalTime,
-        requests: guest.requests.trim(),
+        address: '',
+        city: '',
+        state: '',
+        pincode: '',
+        arrivalTime: '',
+        requests: '',
       },
       stay: {
         checkIn: stay.checkIn,
@@ -320,7 +350,17 @@ export default function BookingDialog({ initial, onClose }) {
         room: selectedRoom,
       },
       pricing,
-      payment: 'Pay at check-in',
+      payment: getPaymentLabel(payment),
+      paymentDetails: {
+        method: payment.method,
+        cardLast4:
+          payment.method === 'card' ? payment.card.number.slice(-4) : '',
+        cardName:
+          payment.method === 'card' ? payment.card.name.trim() : '',
+        upiId: payment.method === 'upi' ? payment.upiId.trim() : '',
+        wallet: payment.method === 'wallet' ? payment.wallet : '',
+        bank: payment.method === 'netbanking' ? payment.bank : '',
+      },
     }
 
     try {
@@ -340,12 +380,26 @@ export default function BookingDialog({ initial, onClose }) {
     if (confirmed) return
 
     if (step === 1) {
-      if (mobileVerified) {
-        setStep(2)
-      } else if (!otpSent) {
-        sendOtp()
+      const errors = validateGuestDetails()
+      if (Object.keys(errors).length > 0) {
+        setDetailsErrors(errors)
+        const firstField = Object.keys(errors)[0]
+        window.requestAnimationFrame(() => {
+          document.getElementById(GUEST_FIELD_IDS[firstField])?.focus()
+        })
+        return
+      }
+      if (!payment.card.name.trim()) {
+        const fullName = `${guest.firstName} ${guest.lastName}`.trim()
+        setPayment((previous) => ({
+          ...previous,
+          card: { ...previous.card, name: fullName },
+        }))
+      }
+      if (validateStay() === '') {
+        setStep(3)
       } else {
-        verifyOtp()
+        setStep(2)
       }
       return
     }
@@ -361,12 +415,12 @@ export default function BookingDialog({ initial, onClose }) {
     }
 
     if (step === 3) {
-      const errors = validateGuestDetails()
+      const errors = validatePayment()
       if (Object.keys(errors).length > 0) {
-        setDetailsErrors(errors)
+        setPaymentErrors(errors)
         const firstField = Object.keys(errors)[0]
         window.requestAnimationFrame(() => {
-          document.getElementById(GUEST_FIELD_IDS[firstField])?.focus()
+          document.getElementById(PAYMENT_FIELD_IDS[firstField])?.focus()
         })
         return
       }
@@ -387,67 +441,26 @@ export default function BookingDialog({ initial, onClose }) {
     setStep((current) => Math.max(1, current - 1))
   }
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!confirmed) return
-    const lines = [
-      'JOYSSTAY — BOOKING CONFIRMATION',
-      '================================',
-      `Booking ID: ${confirmed.id}`,
-      `Booked on: ${new Date(confirmed.createdAt).toLocaleString('en-IN')}`,
-      '',
-      'GUEST',
-      `Name: ${confirmed.guest.firstName} ${confirmed.guest.lastName}`,
-      `Mobile: +91 ${confirmed.mobile}`,
-      `Email: ${confirmed.guest.email}`,
-      `Address: ${confirmed.guest.address}, ${confirmed.guest.city}, ${confirmed.guest.state} ${confirmed.guest.pincode}, ${confirmed.guest.country}`,
-      confirmed.guest.arrivalTime
-        ? `Arrival: ${confirmed.guest.arrivalTime}`
-        : null,
-      confirmed.guest.requests
-        ? `Special requests: ${confirmed.guest.requests}`
-        : null,
-      '',
-      'STAY',
-      `Room: ${confirmed.stay.room.name}`,
-      `Check-in: ${formatLongDate(confirmed.stay.checkIn)} (from 2:00 PM)`,
-      `Check-out: ${formatLongDate(confirmed.stay.checkOut)} (until 11:00 AM)`,
-      `Nights: ${confirmed.stay.nights}`,
-      `Guests: ${formatGuestBreakdown(confirmed.stay.guests)}`,
-      '',
-      'PAYMENT',
-      `Room charges: ${formatINR(confirmed.pricing.roomTotal)}`,
-      `Taxes & fees (12% GST): ${formatINR(confirmed.pricing.taxes)}`,
-      `Total payable at check-in: ${formatINR(confirmed.pricing.total)}`,
-      '',
-      'JoysStay, Thrissur, Kerala · +91 98765 43210 · hello@joysstay.com',
-    ].filter((line) => line !== null)
-
-    const blob = new Blob([lines.join('\n')], {
-      type: 'text/plain;charset=utf-8',
-    })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `JoysStay-${confirmed.id}.txt`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
+    try {
+      await downloadBookingPdf(confirmed)
+    } catch (error) {
+      console.error('Unable to generate booking PDF', error)
+    }
   }
 
   const primaryLabel = confirmed
     ? ''
     : step === 1
-      ? mobileVerified
-        ? 'Continue'
-        : otpSent
-          ? 'Verify & Continue'
-          : 'Send OTP'
+      ? 'Continue'
       : step === 2
-        ? 'Continue'
+        ? 'Continue to Payment'
         : step === 3
           ? 'Review Booking'
-          : 'Confirm Booking'
+          : payment.method === 'checkin'
+            ? 'Confirm Booking'
+            : 'Confirm & Pay'
 
   return createPortal(
     <div
@@ -459,38 +472,35 @@ export default function BookingDialog({ initial, onClose }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="booking-title"
-          className="relative mx-auto flex w-full max-w-[1120px] flex-col overflow-hidden bg-[#fbf9f5] shadow-[0_30px_80px_rgba(4,16,28,0.45)] sm:rounded-[28px] lg:max-h-[calc(100vh-32px)] lg:flex-row"
+          className="relative mx-auto flex w-full max-w-[940px] flex-col overflow-hidden bg-[#fbf9f5] shadow-[0_28px_72px_rgba(4,16,28,0.42)] sm:rounded-[24px] lg:max-h-[calc(100vh-32px)] lg:flex-row"
         >
           <div
             ref={scrollRef}
             className="min-w-0 flex-1 lg:max-h-[calc(100vh-32px)] lg:overflow-y-auto"
           >
             <div className="flex flex-col">
-              <div className="px-5 pt-4 sm:px-8 sm:pt-5 lg:px-10">
+              <div className="px-5 pt-3.5 sm:px-6 sm:pt-4 lg:px-7">
                 <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-forest">
+                  <div className="flex items-center">
                     <img
                       src="/pictures/joysstay-logo-blue.png"
                       alt="JoysStay — Comfort Stay Always"
-                      className="h-[34px] w-auto object-contain"
+                      className="h-[32px] w-auto object-contain"
                     />
-                    <span className="text-[20px] font-bold tracking-[-0.02em]">
-                      JoysStay
-                    </span>
                   </div>
                   <button
                     type="button"
                     onClick={onClose}
                     aria-label="Close booking window"
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white text-ink-muted shadow-sm transition hover:border-[#0e283e]/25 hover:text-ink"
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white text-ink-muted shadow-sm transition hover:border-[#0e283e]/25 hover:text-ink"
                   >
-                    <X className="h-[18px] w-[18px]" />
+                    <X className="h-[17px] w-[17px]" />
                   </button>
                 </div>
 
                 {!confirmed && (
                   <>
-                    <div className="mt-3 sm:mt-4">
+                    <div className="mt-2.5 sm:mt-3">
                       <div className="flex items-center gap-2">
                         {STEPS.map((item, index) => {
                           const complete = step > item.id
@@ -562,7 +572,7 @@ export default function BookingDialog({ initial, onClose }) {
                 noValidate
                 className="flex flex-col"
               >
-                <div className="px-5 py-4 sm:px-8 sm:py-5 lg:px-10">
+                <div className="px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7">
                   {confirmed ? (
                     <SuccessStep
                       booking={confirmed}
@@ -570,20 +580,12 @@ export default function BookingDialog({ initial, onClose }) {
                       onDownload={handleDownload}
                     />
                   ) : step === 1 ? (
-                    <MobileStep
+                    <GuestDetailsStep
                       mobile={mobile}
+                      guest={guest}
+                      errors={detailsErrors}
+                      onChange={handleGuestChange}
                       onMobileChange={handleMobileChange}
-                      mobileError={mobileError}
-                      otpSent={otpSent}
-                      otp={otpDigits}
-                      onOtpChange={handleOtpChange}
-                      otpError={otpError}
-                      generatedOtp={generatedOtp}
-                      resendIn={resendIn}
-                      onResend={handleResendOtp}
-                      onChangeNumber={handleChangeNumber}
-                      mobileVerified={mobileVerified}
-                      onUseDemoOtp={handleUseDemoOtp}
                     />
                   ) : step === 2 ? (
                     <StayStep
@@ -592,13 +594,23 @@ export default function BookingDialog({ initial, onClose }) {
                       onGuestsChange={handleGuestsChange}
                       onRoomChange={handleRoomChange}
                       stayError={stayError}
+                      roomLocked={Boolean(initialRoomId)}
                     />
                   ) : step === 3 ? (
-                    <GuestDetailsStep
-                      mobile={mobile}
-                      guest={guest}
-                      errors={detailsErrors}
-                      onChange={handleGuestChange}
+                    <PaymentStep
+                      method={payment.method}
+                      onMethodChange={handlePaymentMethodChange}
+                      card={payment.card}
+                      onCardChange={handleCardChange}
+                      upiId={payment.upiId}
+                      onUpiChange={handleUpiChange}
+                      wallet={payment.wallet}
+                      onWalletChange={handleWalletChange}
+                      bank={payment.bank}
+                      onBankChange={handleBankChange}
+                      errors={paymentErrors}
+                      guestName={`${guest.firstName} ${guest.lastName}`.trim()}
+                      total={pricing.total}
                     />
                   ) : (
                     <ReviewStep
@@ -607,6 +619,7 @@ export default function BookingDialog({ initial, onClose }) {
                       guest={guest}
                       mobile={mobile}
                       nights={nights}
+                      payment={getPaymentLabel(payment)}
                       consent={consent}
                       onConsentChange={handleConsentChange}
                       consentError={consentError}
@@ -630,7 +643,7 @@ export default function BookingDialog({ initial, onClose }) {
                       ) : (
                         <span className="hidden items-center gap-1.5 text-[10.5px] font-medium text-ink-muted sm:inline-flex">
                           <ShieldCheck className="h-3.5 w-3.5 text-forest" />
-                          Secured with OTP verification
+                          Your details are secure and private
                         </span>
                       )}
                       <button
