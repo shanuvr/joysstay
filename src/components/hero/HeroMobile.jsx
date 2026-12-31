@@ -14,7 +14,13 @@ import Sprig from './Sprig'
 // Positions are pixels on a 390px-wide phone design, scaled to fit.
 const W = 390
 const H = 448
-const SLIDES = ['/pictures/room1/room1-front.png', '/pictures/lobby.png', '/pictures/room2/room2-front.png']
+const SLIDES = [
+  '/pictures/room1/room1-front.png',
+  '/pictures/room2/room2-front.png',
+  '/pictures/room3/room3-front.png',
+  '/pictures/room4/room4-front.png',
+  '/pictures/room5/room5-front.png',
+]
 const MOBILE_NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'Rooms', href: '/rooms' },
@@ -55,7 +61,6 @@ export default function HeroMobile() {
   const [active, setActive] = useState(0)
   const [menu, setMenu] = useState(false)
   const [activeLink, setActiveLink] = useState('Home')
-  const [tab, setTab] = useState('Book Your Stay')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState({ adults: 2, children: 0 })
@@ -204,29 +209,25 @@ export default function HeroMobile() {
             <ArrowLeftIcon className="h-4 w-4" />
           </button>
           <span style={at(316, 276)} className="pointer-events-none text-[11px] font-semibold text-ink tabular-nums">
-            0{active + 1} / 03
+            0{active + 1} / 0{SLIDES.length}
           </span>
 
-          {/* Sleek De-congested Booking Bar */}
+          {/* Twilight-Blue Mobile Booking Bar (crisp gradient hairline border) */}
           <div
             id="hero-booking-anchor"
             style={at(10, 306, { width: 370 })}
-            className="rounded-[22px] border border-[#e8ce9c]/16 bg-[#143048]/95 p-2.5 shadow-[0_18px_40px_rgba(9,24,38,0.28)] backdrop-blur-sm"
+            className="rounded-[23.5px] bg-gradient-to-br from-[#e2c693]/75 via-[#9cc0df]/55 to-white/25 p-[1.5px] shadow-[0_18px_40px_rgba(4,16,28,0.44),0_0_16px_rgba(156,192,223,0.12)]"
           >
-            <div className="mb-2.5 flex gap-2 px-0.5">
-              {['Book Your Stay', 'Check Availability'].map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTab(t)}
-                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold transition-colors ${tab === t ? 'bg-[#fbf9f5] text-[#0e283e]' : 'bg-white/10 text-white/90'
-                    }`}
-                >
-                  {t}
-                </button>
-              ))}
+            <div className="flex min-h-[104px] flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#1b4366] via-[#14334e] to-[#0e263c] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-sm">
+            <div className="flex items-center justify-between px-1">
+              <span className="font-display text-[13.5px] font-medium leading-none text-white">
+                Book your stay
+              </span>
+              <span className="rounded-full border border-white/18 bg-white/10 px-2 py-0.5 text-[9px] font-medium text-white/85 tabular-nums">
+                From <b className="font-semibold text-white">₹1,615</b>/nt
+              </span>
             </div>
-            <div className="flex h-[46px] items-center rounded-full bg-[#fbf9f5] py-1 pl-1 pr-1 text-[#16202a]">
+            <div className="mt-2 flex h-[46px] items-center rounded-full bg-white py-1 pl-1 pr-1 text-[#0e283e] shadow-[0_10px_22px_rgba(4,14,24,0.26)]">
               <DateField
                 label="Check In"
                 value={checkIn}
@@ -248,10 +249,11 @@ export default function HeroMobile() {
               <button
                 type="button"
                 onClick={handleBook}
-                className="flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-[#1a4468] px-3 py-2.5 text-[9.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#12324d]"
+                className="flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-white/15 bg-gradient-to-r from-[#1f5785] to-[#123857] px-3 py-2.5 text-[9.5px] font-semibold text-white shadow-[0_6px_14px_rgba(20,62,96,0.34)] transition-colors hover:from-[#2669a0] hover:to-[#18486f] active:scale-95"
               >
-                {tab === 'Book Your Stay' ? 'Book Room' : 'Check Now'}
+                Book Room
               </button>
+            </div>
             </div>
           </div>
           {bookingError && (

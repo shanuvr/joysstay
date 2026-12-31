@@ -16,7 +16,13 @@ import {
 const W = 1536
 const H = 700
 
-const SLIDES = ['/pictures/room1/room1-front.png', '/pictures/lobby.png', '/pictures/room2/room2-front.png']
+const SLIDES = [
+  '/pictures/room1/room1-front.png',
+  '/pictures/room2/room2-front.png',
+  '/pictures/room3/room3-front.png',
+  '/pictures/room4/room4-front.png',
+  '/pictures/room5/room5-front.png',
+]
 
 const PHOTO =
   'M775,117 L1070,84 Q1096,81 1105,101 L1119,128 Q1129,149 1156,146 L1418,125 Q1455,123 1448,166 L1345,540 C1322,600 1225,646 1145,646 L698,560 Q636,542 645,480 L727,166 Q739,124 775,117 Z'
@@ -197,9 +203,9 @@ function HeroDesktop() {
           </button>
         ))}
 
-        <div style={at(1249, 621)} className="flex items-center gap-[30px] text-[13px] leading-5 text-ink">
+        <div style={at(1210, 621)} className="flex items-center gap-[20px] text-[13px] leading-5 text-ink">
           <span>
-            <b>0{active + 1}</b> / 03
+            <b>0{active + 1}</b> / 0{SLIDES.length}
           </span>
           <div className="flex gap-[5px]">
             {SLIDES.map((src, i) => (
@@ -208,7 +214,7 @@ function HeroDesktop() {
                 type="button"
                 aria-label={`Show slide ${i + 1}`}
                 onClick={() => setActive(i)}
-                className={`h-[5px] w-[35px] cursor-pointer rounded-full transition-colors ${i === active ? 'bg-[#cfa868]' : 'bg-black/18'}`}
+                className={`h-[5px] w-[26px] cursor-pointer rounded-full transition-colors ${i === active ? 'bg-[#cfa868]' : 'bg-black/18'}`}
               />
             ))}
           </div>

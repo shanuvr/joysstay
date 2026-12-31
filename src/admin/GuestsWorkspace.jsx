@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BOOKINGS_STORAGE_KEY } from '../data/adminRooms'
+import { ADMIN_ROOMS, BOOKINGS_STORAGE_KEY } from '../data/adminRooms'
 import {
   formatDisplayDate,
   formatGuestBreakdown,
@@ -496,6 +496,7 @@ export default function GuestsWorkspace() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
+  const [roomFilter, setRoomFilter] = useState('all')
   const [sortBy, setSortBy] = useState('default')
   const [selectedGuestKey, setSelectedGuestKey] = useState(null)
 
@@ -524,6 +525,22 @@ export default function GuestsWorkspace() {
     const list = guests.filter((guest) => {
       if (statusFilter !== 'all' && guest.status !== statusFilter) {
         return false
+      }
+
+      if (roomFilter !== 'all') {
+        const selectedUnit = ADMIN_ROOMS.find((room) => room.id === roomFilter)
+        const matchesRoom = guest.bookings.some((booking) => {
+          const bookingUnitId = booking?.roomId || booking?.stay?.unitId
+          const bookingTypeId =
+            booking?.stay?.roomId || booking?.stay?.room?.id || ''
+          if (bookingUnitId && bookingUnitId === roomFilter) return true
+          return Boolean(
+            selectedUnit &&
+              !bookingUnitId &&
+              bookingTypeId === selectedUnit.roomTypeId,
+          )
+        })
+        if (!matchesRoom) return false
       }
 
       if (hasDateFilter) {
@@ -573,13 +590,14 @@ export default function GuestsWorkspace() {
       sorted.sort((a, b) => b.stays - a.stays)
     }
     return sorted
-  }, [guests, query, statusFilter, dateFrom, dateTo, sortBy])
+  }, [guests, query, statusFilter, roomFilter, dateFrom, dateTo, sortBy])
 
   const totalStays = guests.reduce((total, guest) => total + guest.stays, 0)
   const hasDateFilter = Boolean(dateFrom || dateTo)
   const hasFilters =
     Boolean(query.trim()) ||
     statusFilter !== 'all' ||
+    roomFilter !== 'all' ||
     hasDateFilter ||
     sortBy !== 'default'
 
@@ -591,6 +609,7 @@ export default function GuestsWorkspace() {
   const clearFilters = () => {
     setQuery('')
     setStatusFilter('all')
+    setRoomFilter('all')
     setDateFrom('')
     setDateTo('')
     setSortBy('default')
@@ -718,23 +737,45 @@ export default function GuestsWorkspace() {
             )}
           </div>
 
-          <label className="ml-auto flex h-8 items-center gap-1.5 rounded-xl border border-[#0e283e]/12 bg-[#fbfaf7] px-2.5 transition focus-within:border-[#1a4468] focus-within:bg-white">
-            <span className="text-[8.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
-              Sort
-            </span>
-            <select
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-              aria-label="Sort guests"
-              className="cursor-pointer bg-transparent text-[10.5px] font-semibold text-ink outline-none"
-            >
-              <option value="default">Suggested</option>
-              <option value="recent">Latest stay</option>
-              <option value="name">Name A–Z</option>
-              <option value="spend">Highest spend</option>
-              <option value="stays">Most stays</option>
-            </select>
-          </label>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <label className="flex h-8 items-center gap-1.5 rounded-xl border border-[#0e283e]/12 bg-[#fbfaf7] px-2.5 transition focus-within:border-[#1a4468] focus-within:bg-white">
+              <BedDouble className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#8f7443]" />
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                Room
+              </span>
+              <select
+                value={roomFilter}
+                onChange={(event) => setRoomFilter(event.target.value)}
+                aria-label="Filter guests by room"
+                className="cursor-pointer bg-transparent text-[10.5px] font-semibold text-ink outline-none"
+              >
+                <option value="all">All rooms</option>
+                {ADMIN_ROOMS.map((room) => (
+                  <option key={room.id} value={room.id}>
+                    Room {room.number} · {room.roomTypeName}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex h-8 items-center gap-1.5 rounded-xl border border-[#0e283e]/12 bg-[#fbfaf7] px-2.5 transition focus-within:border-[#1a4468] focus-within:bg-white">
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.1em] text-ink-muted">
+                Sort
+              </span>
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+                aria-label="Sort guests"
+                className="cursor-pointer bg-transparent text-[10.5px] font-semibold text-ink outline-none"
+              >
+                <option value="default">Suggested</option>
+                <option value="recent">Latest stay</option>
+                <option value="name">Name A–Z</option>
+                <option value="spend">Highest spend</option>
+                <option value="stays">Most stays</option>
+              </select>
+            </label>
+          </div>
         </div>
       </div>
 

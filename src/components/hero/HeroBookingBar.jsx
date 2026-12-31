@@ -13,13 +13,21 @@ function formatShortDate(iso) {
   })
 }
 
+function getNightCount(start, end) {
+  if (!start || !end || end <= start) return 0
+  const s = new Date(`${start}T00:00:00`)
+  const e = new Date(`${end}T00:00:00`)
+  return Math.round((e - s) / 86400000)
+}
+
 export default function HeroBookingBar({ onSubmit }) {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('book')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState({ adults: 2, children: 0 })
   const [feedback, setFeedback] = useState(null)
+
+  const nights = getNightCount(checkIn, checkOut)
 
   const showFeedback = (message, tone = 'info') => {
     setFeedback({ message, tone })
@@ -43,7 +51,7 @@ export default function HeroBookingBar({ onSubmit }) {
     }
 
     const payload = {
-      mode: activeTab,
+      mode: 'book',
       checkIn,
       checkOut,
       ...guests,
@@ -62,46 +70,48 @@ export default function HeroBookingBar({ onSubmit }) {
 
   return (
     <div className="relative z-40 w-full max-w-[680px]">
-      <form
-        onSubmit={handleAction}
-        className="rounded-[26px] border border-[#e8ce9c]/18 bg-[#143048]/92 p-3.5 shadow-[0_24px_55px_rgba(9,25,40,0.34)] backdrop-blur-md sm:p-4"
-      >
-        {/* Tabs */}
-        <div className="mb-3 flex items-center gap-2.5 px-0.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('book')}
-            className={`cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold transition-all duration-200 sm:text-[14px] ${activeTab === 'book'
-                ? 'bg-[#fbf9f5] text-[#0e283e] shadow-sm'
-                : 'bg-white/10 text-white/85 hover:bg-white/18'
-              }`}
-          >
-            Book Your Stay
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('availability')}
-            className={`cursor-pointer rounded-full px-5 py-2 text-[13px] font-medium transition-all duration-200 sm:text-[14px] ${activeTab === 'availability'
-                ? 'bg-[#fbf9f5] text-[#0e283e] shadow-sm'
-                : 'bg-white/10 text-white/85 hover:bg-white/18'
-              }`}
-          >
-            Check Availability
-          </button>
+      <div className="rounded-[27.5px] bg-gradient-to-br from-[#e2c693]/75 via-[#9cc0df]/55 to-white/25 p-[1.5px] shadow-[0_26px_60px_rgba(4,16,28,0.46),0_0_24px_rgba(156,192,223,0.14)]">
+        <form
+          onSubmit={handleAction}
+          className="relative flex min-h-[144px] flex-col justify-between rounded-[26px] bg-gradient-to-br from-[#1b4366] via-[#14334e] to-[#0e263c] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md sm:px-5 sm:py-4"
+        >
+        {/* Top Row — clean title + frosted rate pill */}
+        <div className="flex items-center justify-between gap-3 px-1">
+          <div className="flex items-baseline gap-2.5">
+            <p className="font-display text-[19px] font-medium leading-none tracking-[-0.01em] text-white">
+              {nights > 0
+                ? `${nights} ${nights === 1 ? 'night' : 'nights'} selected`
+                : 'Book your stay'}
+            </p>
+            {nights === 0 && (
+              <span className="hidden text-[11.5px] font-medium text-white/62 sm:inline">
+                Direct rates
+              </span>
+            )}
+          </div>
+
+          <span className="inline-flex items-baseline gap-1 rounded-full border border-white/18 bg-white/10 px-3 py-1 text-[11.5px] font-medium text-white/80 tabular-nums">
+            From <b className="font-semibold text-white">₹1,615</b> / night
+          </span>
         </div>
 
-        {/* Inner Cream Booking Pill Bar */}
-        <div className="grid grid-cols-1 items-center gap-2 rounded-[20px] bg-[#fbf9f5] p-2 shadow-inner sm:grid-cols-[1fr_1fr_1.15fr_auto] sm:gap-0 sm:rounded-full sm:py-2 sm:pl-4 sm:pr-2">
+        {/* Crisp White Pill Bar — soft blue icon chips + razor hairlines + luminous blue CTA */}
+        <div className="mt-3 grid grid-cols-1 items-center gap-2 rounded-[20px] bg-white p-2 shadow-[0_14px_30px_rgba(4,14,24,0.28)] sm:grid-cols-[1fr_auto_1fr_auto_1.15fr_auto] sm:gap-0 sm:rounded-full sm:p-1.5">
           {/* Check In */}
-          <label className="group relative flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-forest/5 sm:border-r sm:border-[#0e283e]/12 sm:py-1">
-            <CalendarIcon className="h-[19px] w-[19px] shrink-0 text-[#1b3a54]" />
+          <label className="group relative flex cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 transition-colors hover:bg-[#f2f6fa] sm:py-1.5 sm:pl-2 sm:pr-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ebf2f8] text-[#174266] transition-colors group-hover:bg-[#dde9f5]">
+              <CalendarIcon className="h-[17px] w-[17px]" />
+            </span>
             <div className="flex min-w-0 flex-col">
-              <span className="text-[12px] font-bold leading-tight text-[#142330]">
+              <span className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]">
                 Check In
               </span>
               <span
-                className={`truncate text-[12.5px] leading-snug ${checkIn ? 'font-medium text-forest' : 'text-[#626f7a]'
-                  }`}
+                className={`truncate text-[13px] leading-snug ${
+                  checkIn
+                    ? 'font-semibold text-[#0e283e]'
+                    : 'font-medium text-[#526577]'
+                }`}
               >
                 {formatShortDate(checkIn) || 'Select date'}
               </span>
@@ -119,16 +129,26 @@ export default function HeroBookingBar({ onSubmit }) {
             />
           </label>
 
+          <span
+            aria-hidden="true"
+            className="hidden h-7 w-px bg-[#0e283e]/12 sm:block"
+          />
+
           {/* Check Out */}
-          <label className="group relative flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-forest/5 sm:border-r sm:border-[#0e283e]/12 sm:pl-4 sm:py-1">
-            <CalendarIcon className="h-[19px] w-[19px] shrink-0 text-[#1b3a54]" />
+          <label className="group relative flex cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 transition-colors hover:bg-[#f2f6fa] sm:py-1.5 sm:pl-2.5 sm:pr-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ebf2f8] text-[#174266] transition-colors group-hover:bg-[#dde9f5]">
+              <CalendarIcon className="h-[17px] w-[17px]" />
+            </span>
             <div className="flex min-w-0 flex-col">
-              <span className="text-[12px] font-bold leading-tight text-[#142330]">
+              <span className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]">
                 Check Out
               </span>
               <span
-                className={`truncate text-[12.5px] leading-snug ${checkOut ? 'font-medium text-forest' : 'text-[#626f7a]'
-                  }`}
+                className={`truncate text-[13px] leading-snug ${
+                  checkOut
+                    ? 'font-semibold text-[#0e283e]'
+                    : 'font-medium text-[#526577]'
+                }`}
               >
                 {formatShortDate(checkOut) || 'Select date'}
               </span>
@@ -143,19 +163,25 @@ export default function HeroBookingBar({ onSubmit }) {
             />
           </label>
 
-          {/* Professional Guests & Rooms Popover */}
+          <span
+            aria-hidden="true"
+            className="hidden h-7 w-px bg-[#0e283e]/12 sm:block"
+          />
+
+          {/* Guests Popover */}
           <GuestsPopover value={guests} onChange={setGuests} />
 
-          {/* CTA Button */}
+          {/* Luminous Steel-Blue CTA */}
           <button
             type="submit"
-            className="group flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1a4468] px-5 py-3 text-[13.5px] font-semibold whitespace-nowrap text-white shadow-[0_8px_20px_rgba(14,40,62,0.25)] transition-all duration-200 hover:bg-[#12324d] active:scale-[0.98] sm:px-6 sm:py-3.5"
+            className="group flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-gradient-to-r from-[#1f5785] to-[#123857] px-5 py-3 text-[13.5px] font-semibold whitespace-nowrap text-white shadow-[0_8px_22px_rgba(20,62,96,0.4)] transition-all duration-200 hover:from-[#2669a0] hover:to-[#18486f] active:scale-[0.98] sm:ml-1.5 sm:min-w-[144px] sm:px-6 sm:py-3.5"
           >
-            <span>{activeTab === 'book' ? 'Book Room' : 'Check Now'}</span>
+            <span>Book Room</span>
             <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </button>
         </div>
-      </form>
+        </form>
+      </div>
 
       {/* Lightweight feedback pill */}
       {feedback && (
@@ -164,12 +190,12 @@ export default function HeroBookingBar({ onSubmit }) {
           className={`mt-2.5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[12.5px] font-medium shadow-lg backdrop-blur-md ${
             feedback.tone === 'error'
               ? 'border-[#fda29b]/40 bg-[#7a271a]/92 text-[#fee4e2]'
-              : 'border-sage/30 bg-forest/92 text-sage'
+              : 'border-white/20 bg-forest/92 text-white'
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              feedback.tone === 'error' ? 'bg-[#fda29b]' : 'bg-sage'
+              feedback.tone === 'error' ? 'bg-[#fda29b]' : 'bg-white'
             }`}
           />
           <span>{feedback.message}</span>

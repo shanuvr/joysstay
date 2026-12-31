@@ -857,6 +857,7 @@ export default function BookingCalendarWorkspace() {
               {gridDays.map((date) => {
                 const inMonth = date.slice(0, 7) === monthKey
                 const isToday = date === today
+                const isPast = date < today
                 const isSelected = date === selectedDate
                 const info = dayStatuses.get(date) || {
                   rooms: [],
@@ -872,9 +873,11 @@ export default function BookingCalendarWorkspace() {
                         ? 'bg-[#e8f1fa]'
                         : isToday
                           ? 'bg-[#fffbf2] hover:bg-[#fdf5e6]'
-                          : inMonth
-                            ? 'bg-white hover:bg-[#f7f3ea]'
-                            : 'bg-[#fbf9f5] hover:bg-[#f6f2ea]'
+                          : isPast
+                            ? 'bg-[#f5f3ee] hover:bg-[#eeebe4]'
+                            : inMonth
+                              ? 'bg-white hover:bg-[#f7f3ea]'
+                              : 'bg-[#fbf9f5] hover:bg-[#f6f2ea]'
                     }`}
                   >
                     <button
@@ -884,11 +887,11 @@ export default function BookingCalendarWorkspace() {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
-                      })}, ${bookedCount} of ${ADMIN_ROOMS.length} rooms booked`}
+                      })}, ${bookedCount} of ${ADMIN_ROOMS.length} rooms booked${isPast ? ' (past date)' : ''}`}
                       aria-pressed={isSelected}
                       className={`flex h-full min-h-[54px] w-full cursor-pointer flex-col rounded-none p-1 text-left focus-visible:outline-none sm:min-h-[58px] sm:p-1.5 ${
                         isSelected ? 'ring-1 ring-inset ring-[#1a4468]/35' : ''
-                      }`}
+                      } ${isPast && !isSelected ? 'opacity-45' : isPast ? 'opacity-70' : ''}`}
                     >
                       <span className="flex items-center">
                         <span
@@ -941,22 +944,24 @@ export default function BookingCalendarWorkspace() {
                       </div>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        handleAddOnDate(date)
-                      }}
-                      aria-label={`Add booking on ${formatDisplayDate(date, {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}`}
-                      title="Add booking on this date"
-                      className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white/95 text-[#1a4468] shadow-sm transition hover:border-[#0e283e] hover:bg-[#0e283e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:right-1 sm:top-1 sm:h-5 sm:w-5"
-                    >
-                      <Plus className="h-2 w-2 sm:h-2.5 sm:w-2.5" strokeWidth={2.4} />
-                    </button>
+                    {!isPast && (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          handleAddOnDate(date)
+                        }}
+                        aria-label={`Add booking on ${formatDisplayDate(date, {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}`}
+                        title="Add booking on this date"
+                        className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white/95 text-[#1a4468] shadow-sm transition hover:border-[#0e283e] hover:bg-[#0e283e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:right-1 sm:top-1 sm:h-5 sm:w-5"
+                      >
+                        <Plus className="h-2 w-2 sm:h-2.5 sm:w-2.5" strokeWidth={2.4} />
+                      </button>
+                    )}
                   </div>
                 )
               })}
@@ -988,10 +993,13 @@ export default function BookingCalendarWorkspace() {
           {selectedRooms.map(({ room, bookings: roomBookings }) => {
             const booking = roomBookings[0] || null
             const isBooked = Boolean(booking)
+            const isSelectedPast = selectedDate < today
+            const canBook = !isBooked && !isSelectedPast
             return (
               <button
                 key={room.id}
                 type="button"
+                disabled={!isBooked && isSelectedPast}
                 onClick={() =>
                   isBooked
                     ? setModal({
@@ -999,12 +1007,15 @@ export default function BookingCalendarWorkspace() {
                         roomId: room.id,
                         bookingId: booking.id,
                       })
-                    : setModal({ type: 'book', roomId: room.id, date: selectedDate })
+                    : canBook &&
+                      setModal({ type: 'book', roomId: room.id, date: selectedDate })
                 }
-                className={`group flex cursor-pointer flex-row items-stretch overflow-hidden rounded-[14px] border-2 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468] focus-visible:ring-offset-1 ${
+                className={`group flex flex-row items-stretch overflow-hidden rounded-[14px] border-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468] focus-visible:ring-offset-1 ${
                   isBooked
-                    ? 'border-[#efc4be] bg-[#fdf6f4] hover:border-[#dca59e]'
-                    : 'border-[#bfe2ca] bg-[#f4fbf6] hover:border-[#79b996]'
+                    ? 'cursor-pointer border-[#efc4be] bg-[#fdf6f4] hover:-translate-y-0.5 hover:border-[#dca59e]'
+                    : isSelectedPast
+                      ? 'cursor-default border-[#0e283e]/10 bg-[#f6f5f2] opacity-60'
+                      : 'cursor-pointer border-[#bfe2ca] bg-[#f4fbf6] hover:-translate-y-0.5 hover:border-[#79b996]'
                 }`}
               >
                 <div className="relative w-[84px] shrink-0 overflow-hidden bg-[#0e283e]">
@@ -1067,8 +1078,12 @@ export default function BookingCalendarWorkspace() {
                       <p className="truncate text-[9.5px] text-ink-muted">
                         {formatINR(room.price)}/nt · {room.bed}
                       </p>
-                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[9.5px] font-bold text-[#1a4468]">
-                        Book →
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-0.5 text-[9.5px] font-bold ${
+                          isSelectedPast ? 'text-ink-muted' : 'text-[#1a4468]'
+                        }`}
+                      >
+                        {isSelectedPast ? 'Past' : 'Book →'}
                       </span>
                     </div>
                   )}

@@ -1093,7 +1093,7 @@ export default function RoomStatusWorkspace() {
               </div>
 
               <div className="rounded-[16px] border border-white/10 bg-[#f8f4ec] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+                <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3">
                   {rooms.map((room) => (
                     <RoomStatusCard
                       key={room.id}

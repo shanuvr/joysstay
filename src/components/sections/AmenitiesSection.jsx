@@ -1,9 +1,8 @@
+import { Bath, Coffee } from 'lucide-react'
 import {
   AcIcon,
-  ClockIcon,
   ParkingIcon,
   ShieldCheckIcon,
-  UtensilsIcon,
   WifiIcon,
 } from '../hero/Icons'
 import { EdgeSprig } from '../shared/PageDecor'
@@ -12,8 +11,8 @@ const AMENITIES = [
   { label: 'Free Wi-Fi', Icon: WifiIcon },
   { label: 'Free Parking', Icon: ParkingIcon },
   { label: 'AC Rooms', Icon: AcIcon },
-  { label: 'Fresh Meals', Icon: UtensilsIcon },
-  { label: '24/7 Support', Icon: ClockIcon },
+  { label: 'Private Bath', Icon: Bath },
+  { label: 'Tea Kettle', Icon: Coffee },
   { label: 'Safe & Secure', Icon: ShieldCheckIcon },
 ]
 

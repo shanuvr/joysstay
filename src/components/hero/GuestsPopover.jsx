@@ -161,21 +161,19 @@ export default function GuestsPopover({
               ? 'flex cursor-pointer items-center gap-1 px-2 text-left focus:outline-none'
               : isField
                 ? 'group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#fbf9f5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:rounded-none sm:px-2 sm:py-2'
-                : 'group flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:pl-4 sm:py-1'
+                : 'group flex w-full cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 text-left transition-colors hover:bg-[#f2f6fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:py-1.5 sm:pl-2.5 sm:pr-3'
         }
       >
         {isField ? (
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#edf3fa] text-[#1a4468]">
             <UserIcon className="h-4 w-4" />
           </span>
+        ) : compact ? (
+          <UserIcon className="h-[14px] w-[14px] shrink-0 text-[#174266]" />
         ) : (
-          <UserIcon
-            className={
-              compact
-                ? 'h-[14px] w-[14px] shrink-0 text-[#1b3a54]'
-                : 'h-[19px] w-[19px] shrink-0 text-[#1b3a54]'
-            }
-          />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ebf2f8] text-[#174266] transition-colors group-hover:bg-[#dde9f5]">
+            <UserIcon className="h-[17px] w-[17px]" />
+          </span>
         )}
         <span
           className={
@@ -187,10 +185,10 @@ export default function GuestsPopover({
           <span
             className={
               compact
-                ? 'block text-[9.5px] font-bold text-[#142330]'
+                ? 'block text-[9.5px] font-bold text-[#0e283e]'
                 : isField
                   ? 'text-[9.5px] font-bold uppercase tracking-[0.1em] leading-tight text-ink-muted'
-                  : 'text-[12px] font-bold leading-tight text-[#142330]'
+                  : 'text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]'
             }
           >
             Guests
@@ -198,10 +196,10 @@ export default function GuestsPopover({
           <span
             className={
               compact
-                ? 'block text-[8.5px] font-medium text-[#46535f]'
+                ? 'block text-[8.5px] font-medium text-[#5c7082]'
                 : isField
                   ? 'truncate text-[12px] font-semibold leading-snug text-ink'
-                  : 'truncate text-[12.5px] font-medium leading-snug text-[#46535f]'
+                  : 'truncate text-[13px] font-semibold leading-snug text-[#0e283e]'
             }
           >
             {summary}
