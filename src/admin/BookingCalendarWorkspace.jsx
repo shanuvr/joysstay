@@ -788,7 +788,7 @@ export default function BookingCalendarWorkspace() {
         </p>
       ) : null}
 
-      <div className="rounded-[20px] border border-[#0e283e]/8 bg-white p-2.5 shadow-[0_8px_24px_rgba(14,40,62,0.05)] sm:p-3">
+      <div className="rounded-[20px] border border-[#0e283e]/8 bg-white p-2 shadow-[0_8px_24px_rgba(14,40,62,0.05)] sm:p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-1.5">
             <button
@@ -830,12 +830,12 @@ export default function BookingCalendarWorkspace() {
         </div>
 
         <div className="no-scrollbar overflow-x-auto">
-          <div className="mx-auto min-w-[620px] max-w-[780px] overflow-hidden rounded-[14px] border border-[#0e283e]/8 bg-[#0e283e]/8">
+          <div className="mx-auto w-full max-w-[780px] overflow-hidden rounded-[14px] border border-[#0e283e]/8 bg-[#0e283e]/8">
             <div className="grid grid-cols-7 gap-px bg-[#0e283e]/8">
               {WEEKDAYS.map((day) => (
                 <p
                   key={day}
-                  className="bg-[#fbf9f5] py-1.5 text-center text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#8f7443]"
+                  className="bg-[#fbf9f5] py-1 text-center text-[7.5px] font-bold uppercase tracking-[0.08em] text-[#8f7443] sm:py-1.5 sm:text-[8.5px] sm:tracking-[0.12em]"
                 >
                   {day}
                 </p>
@@ -856,7 +856,7 @@ export default function BookingCalendarWorkspace() {
                 return (
                   <div
                     key={date}
-                    className={`relative min-h-[64px] transition ${
+                    className={`relative min-h-[50px] transition sm:min-h-[64px] ${
                       isSelected
                         ? 'bg-[#eef4fa]'
                         : isToday
@@ -875,12 +875,12 @@ export default function BookingCalendarWorkspace() {
                         year: 'numeric',
                       })}, ${bookedCount} of ${ADMIN_ROOMS.length} rooms booked`}
                       aria-pressed={isSelected}
-                      className={`flex h-full min-h-[64px] w-full cursor-pointer flex-col rounded-none p-1.5 text-left focus-visible:outline-none ${
+                      className={`flex h-full min-h-[50px] w-full cursor-pointer flex-col rounded-none p-0.5 text-left focus-visible:outline-none sm:min-h-[64px] sm:p-1.5 ${
                         isSelected ? 'ring-1 ring-inset ring-[#1a4468]/35' : ''
                       }`}
                     >
                       <span
-                        className={`flex h-[19px] w-[19px] items-center justify-center rounded-full text-[10px] font-bold transition ${
+                        className={`flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold transition sm:h-[19px] sm:w-[19px] sm:text-[10px] ${
                           isSelected
                             ? 'bg-[#0e283e] text-white'
                             : isToday
@@ -893,14 +893,14 @@ export default function BookingCalendarWorkspace() {
                         {Number(date.slice(8, 10))}
                       </span>
 
-                      <div className="mt-auto flex items-center justify-center gap-[3px] pt-1.5">
+                      <div className="mt-auto flex items-center justify-center gap-[2px] pt-1 sm:gap-[3px] sm:pt-1.5">
                         {info.rooms.map(({ room, booking }) => (
                           <span
                             key={room.id}
                             title={`Room ${room.number} · ${
                               booking ? 'Booked' : 'Free'
                             }`}
-                            className={`h-1.5 w-1.5 rounded-full ${
+                            className={`h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5 ${
                               booking ? 'bg-[#c96d64]' : 'bg-[#c9e6d3]'
                             }`}
                           />
@@ -920,9 +920,9 @@ export default function BookingCalendarWorkspace() {
                         year: 'numeric',
                       })}`}
                       title="Add booking on this date"
-                      className="absolute right-1 top-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white/95 text-[#1a4468] shadow-sm transition hover:border-[#0e283e] hover:bg-[#0e283e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30"
+                      className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white/95 text-[#1a4468] shadow-sm transition hover:border-[#0e283e] hover:bg-[#0e283e] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:right-1 sm:top-1 sm:h-5 sm:w-5"
                     >
-                      <Plus className="h-2.5 w-2.5" strokeWidth={2.4} />
+                      <Plus className="h-2 w-2 sm:h-2.5 sm:w-2.5" strokeWidth={2.4} />
                     </button>
                   </div>
                 )
@@ -933,7 +933,7 @@ export default function BookingCalendarWorkspace() {
       </div>
 
       <div className="rounded-[20px] border border-[#0e283e]/8 bg-white shadow-[0_8px_24px_rgba(14,40,62,0.05)]">
-        <div className="grid gap-2.5 p-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 p-2 sm:gap-2.5 sm:p-2.5 xl:grid-cols-3 2xl:grid-cols-5">
           {selectedRooms.map(({ room, booking }) => {
             const isBooked = Boolean(booking)
             return (
@@ -955,7 +955,7 @@ export default function BookingCalendarWorkspace() {
                     : 'border-[#bfe2ca] bg-[#f4fbf6] hover:border-[#79b996]'
                 }`}
               >
-                <div className="relative h-[76px] w-full overflow-hidden bg-[#0e283e]">
+                <div className="relative h-[68px] w-full overflow-hidden bg-[#0e283e] sm:h-[76px]">
                   {room.image ? (
                     <img
                       src={room.image}
@@ -977,17 +977,31 @@ export default function BookingCalendarWorkspace() {
                       </span>
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] ${
+                      className={`rounded-full border px-1.5 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.06em] sm:px-2 sm:text-[8px] sm:tracking-[0.1em] ${
                         isBooked
                           ? 'border-[#efc4be]/80 bg-[#fdf1ef] text-[#b9564d]'
                           : 'border-[#b9dfc7]/80 bg-[#eaf7ee] text-[#1f6b48]'
                       }`}
                     >
-                      {isBooked
-                        ? booking.stay.checkIn === selectedDate
-                          ? 'Booked · arriving'
-                          : 'Booked · staying'
-                        : 'Free · no booking'}
+                      {isBooked ? (
+                        <>
+                          <span className="sm:hidden">
+                            {booking.stay.checkIn === selectedDate
+                              ? 'Arriving'
+                              : 'Staying'}
+                          </span>
+                          <span className="hidden sm:inline">
+                            {booking.stay.checkIn === selectedDate
+                              ? 'Booked · arriving'
+                              : 'Booked · staying'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="sm:hidden">Free</span>
+                          <span className="hidden sm:inline">Free · no booking</span>
+                        </>
+                      )}
                     </span>
                   </div>
                   <div className="absolute inset-x-2 bottom-1.5 flex items-center justify-between gap-2">
@@ -1001,7 +1015,7 @@ export default function BookingCalendarWorkspace() {
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col p-2.5">
+                <div className="flex flex-1 flex-col p-2 sm:p-2.5">
                   {isBooked ? (
                     <>
                       <p className="truncate text-[11px] font-bold text-ink">

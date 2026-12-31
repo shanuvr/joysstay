@@ -37,7 +37,9 @@ import {
 const STATUS_META = {
   occupied: {
     label: 'Occupied',
+    shortLabel: 'Occupied',
     hint: 'Guest is currently in-house',
+    shortHint: 'In-house now',
     Icon: UserCheck,
     border: 'border-[#e3a49e]',
     card: 'bg-gradient-to-b from-[#fff9f8] via-[#fdf4f2] to-[#fbe9e6] shadow-[0_8px_20px_rgba(180,35,24,0.1)]',
@@ -49,7 +51,9 @@ const STATUS_META = {
   },
   arriving: {
     label: 'Arriving today',
+    shortLabel: 'Arriving',
     hint: 'Booked today · not checked in yet',
+    shortHint: 'Booked · arriving',
     Icon: LogIn,
     border: 'border-[#bfd5e8]',
     card: 'bg-gradient-to-b from-[#f7fbff] via-[#f0f6fc] to-[#e6f0f9] shadow-[0_8px_20px_rgba(47,111,159,0.1)]',
@@ -61,7 +65,9 @@ const STATUS_META = {
   },
   departing: {
     label: 'Checkout due',
+    shortLabel: 'Checkout',
     hint: 'Guest checkout due by 11 AM',
+    shortHint: 'Checkout today',
     Icon: LogOut,
     border: 'border-[#efd4a3]',
     card: 'bg-gradient-to-b from-[#fffdf8] via-[#fdf8ec] to-[#f8efd8] shadow-[0_8px_20px_rgba(200,134,26,0.1)]',
@@ -73,7 +79,9 @@ const STATUS_META = {
   },
   available: {
     label: 'Available',
+    shortLabel: 'Available',
     hint: 'Free today · no guest tonight',
+    shortHint: 'Free today',
     Icon: CheckCircle2,
     border: 'border-[#9fd0b3]',
     card: 'bg-gradient-to-b from-[#f7fdf9] via-[#eff9f2] to-[#e4f3e9] shadow-[0_8px_20px_rgba(47,125,91,0.1)]',
@@ -294,7 +302,8 @@ function StatusPill({ status, size = 'md' }) {
       className={`inline-flex shrink-0 items-center rounded-full border font-bold uppercase ${meta.pill} ${sizing}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-      {meta.label}
+      <span className="sm:hidden">{meta.shortLabel || meta.label}</span>
+      <span className="hidden sm:inline">{meta.label}</span>
     </span>
   )
 }
@@ -324,7 +333,7 @@ function Panel({ title, description, action, children, className = '' }) {
 
 function LobbyStatusTile() {
   return (
-    <div className="flex min-h-[228px] flex-col overflow-hidden rounded-[16px] border border-[#0e283e]/10 bg-gradient-to-b from-[#f6f1e8] via-[#f2ece2] to-[#e9e1d4] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
+    <div className="flex min-h-[190px] flex-col overflow-hidden rounded-[16px] border border-[#0e283e]/10 bg-gradient-to-b from-[#f6f1e8] via-[#f2ece2] to-[#e9e1d4] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] sm:min-h-[228px] sm:p-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1 rounded-full border border-[#0e283e]/10 bg-white/80 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-ink-muted">
           Common area
@@ -365,7 +374,7 @@ function RoomStatusCard({ room, onSelect }) {
       aria-label={`Room ${room.number}, ${room.roomTypeName}, ${meta.label}`}
       className={`group relative flex w-full flex-col overflow-hidden rounded-[16px] border-2 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468] focus-visible:ring-offset-2 ${meta.border} ${meta.card}`}
     >
-      <div className="relative h-[112px] w-full shrink-0 overflow-hidden bg-[#0e283e]">
+      <div className="relative h-[90px] w-full shrink-0 overflow-hidden bg-[#0e283e] sm:h-[112px]">
         {room.image ? (
           <img
             src={room.image}
@@ -378,21 +387,21 @@ function RoomStatusCard({ room, onSelect }) {
           className="absolute inset-0 bg-gradient-to-t from-[#071827]/85 via-[#071827]/25 to-[#071827]/10"
         />
 
-        <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-baseline gap-1 rounded-lg border border-white/15 bg-black/35 px-2 py-1 backdrop-blur-md">
-            <span className="text-[7.5px] font-bold uppercase tracking-[0.14em] text-white/65">
+        <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between gap-1 sm:inset-x-2.5 sm:top-2.5 sm:gap-2">
+          <span className="inline-flex shrink-0 items-baseline gap-1 rounded-md border border-white/15 bg-black/35 px-1.5 py-0.5 backdrop-blur-md sm:rounded-lg sm:px-2 sm:py-1">
+            <span className="hidden text-[7.5px] font-bold uppercase tracking-[0.14em] text-white/65 sm:inline">
               Room
             </span>
-            <span className="font-display text-[15px] font-semibold leading-none text-white">
+            <span className="font-display text-[12px] font-semibold leading-none text-white sm:text-[15px]">
               {room.number}
             </span>
           </span>
           <StatusPill status={room.status} size="sm" />
         </div>
 
-        <div className="absolute inset-x-2.5 bottom-2 flex items-end justify-between gap-2">
+        <div className="absolute inset-x-1.5 bottom-1.5 flex items-end justify-between gap-1 sm:inset-x-2.5 sm:bottom-2 sm:gap-2">
           <div className="min-w-0">
-            <p className="truncate text-[11.5px] font-bold leading-tight text-white drop-shadow-sm">
+            <p className="truncate text-[10px] font-bold leading-tight text-white drop-shadow-sm sm:text-[11.5px]">
               {room.roomTypeName}
             </p>
             <p className="mt-0.5 flex items-center gap-1 truncate text-[8.5px] font-medium text-white/75">
@@ -400,23 +409,28 @@ function RoomStatusCard({ room, onSelect }) {
               {room.bed} · {room.guests}
             </p>
           </div>
-          <span className="shrink-0 rounded-md border border-[#e8ce9c]/25 bg-black/35 px-1.5 py-1 text-[9px] font-bold text-[#e8ce9c] backdrop-blur-md tabular-nums">
+          <span className="shrink-0 rounded-md border border-[#e8ce9c]/25 bg-black/35 px-1 py-0.5 text-[8px] font-bold text-[#e8ce9c] backdrop-blur-md tabular-nums sm:px-1.5 sm:py-1 sm:text-[9px]">
             {formatINR(room.price)}<span className="text-[7.5px] font-medium text-white/60">/nt</span>
           </span>
         </div>
       </div>
 
-      <div className="relative flex flex-1 flex-col p-2.5">
+      <div className="relative flex flex-1 flex-col p-2 sm:p-2.5">
         <div className="flex items-center justify-between gap-2">
-          <p className={`inline-flex items-center gap-1 text-[9px] font-bold ${meta.accent}`}>
+          <p className={`inline-flex min-w-0 items-center gap-1 text-[8.5px] font-bold sm:text-[9px] ${meta.accent}`}>
             <Icon className="h-3 w-3 shrink-0" strokeWidth={2} />
-            {hint}
+            <span className="truncate sm:hidden">
+              {room.status === 'available' && room.nextBooking
+                ? 'Free · booked ahead'
+                : meta.shortHint || meta.label}
+            </span>
+            <span className="hidden truncate sm:inline">{hint}</span>
           </p>
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
         </div>
 
         <div
-          className={`mt-2 rounded-xl border bg-white/75 px-2.5 py-2 ${meta.soft}`}
+          className={`mt-1.5 rounded-xl border bg-white/75 px-2 py-1.5 sm:mt-2 sm:px-2.5 sm:py-2 ${meta.soft}`}
         >
           {room.status === 'occupied' && booking ? (
             <>
@@ -1092,7 +1106,7 @@ export default function RoomStatusWorkspace() {
               </div>
 
               <div className="rounded-[16px] border border-white/10 bg-[#f8f4ec] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                   {rooms.map((room) => (
                     <RoomStatusCard
                       key={room.id}
