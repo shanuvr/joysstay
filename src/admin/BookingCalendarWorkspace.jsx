@@ -798,7 +798,8 @@ export default function BookingCalendarWorkspace() {
         </p>
       ) : null}
 
-      <div className="rounded-[20px] border border-[#0e283e]/8 bg-white p-2 shadow-[0_8px_24px_rgba(14,40,62,0.05)] sm:p-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_365px]">
+        <div className="rounded-[20px] border border-[#0e283e]/8 bg-white p-2 shadow-[0_8px_24px_rgba(14,40,62,0.05)] sm:p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-1.5">
             <button
@@ -840,7 +841,7 @@ export default function BookingCalendarWorkspace() {
         </div>
 
         <div className="no-scrollbar overflow-x-auto">
-          <div className="mx-auto w-full max-w-[680px] overflow-hidden rounded-[14px] border border-[#0e283e]/8 bg-[#0e283e]/8 shadow-[0_2px_10px_rgba(14,40,62,0.05)]">
+          <div className="w-full overflow-hidden rounded-[14px] border border-[#0e283e]/8 bg-[#0e283e]/8 shadow-[0_2px_10px_rgba(14,40,62,0.05)]">
             <div className="grid grid-cols-7 gap-px bg-[#0e283e]/8">
               {WEEKDAYS.map((day) => (
                 <p
@@ -964,8 +965,26 @@ export default function BookingCalendarWorkspace() {
         </div>
       </div>
 
-      <div className="rounded-[20px] border border-[#0e283e]/8 bg-white shadow-[0_8px_24px_rgba(14,40,62,0.05)]">
-        <div className="grid grid-cols-2 gap-2 p-2 sm:gap-2.5 sm:p-2.5 xl:grid-cols-3 2xl:grid-cols-5">
+      <div className="rounded-[20px] border border-[#0e283e]/8 bg-white p-2.5 shadow-[0_8px_24px_rgba(14,40,62,0.05)] sm:p-3 lg:sticky lg:top-[84px]">
+        <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+          <div>
+            <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8f7443]">
+              Selected date
+            </p>
+            <p className="font-display text-[16px] font-semibold leading-tight text-ink">
+              {formatDisplayDate(selectedDate, {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+              })}
+            </p>
+          </div>
+          <span className="rounded-full bg-[#eef2f6] px-2.5 py-0.5 text-[10px] font-semibold text-ink-muted tabular-nums">
+            {selectedRooms.filter((r) => r.bookings.length > 0).length}/{ADMIN_ROOMS.length} booked
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
           {selectedRooms.map(({ room, bookings: roomBookings }) => {
             const booking = roomBookings[0] || null
             const isBooked = Boolean(booking)
@@ -982,125 +1001,83 @@ export default function BookingCalendarWorkspace() {
                       })
                     : setModal({ type: 'book', roomId: room.id, date: selectedDate })
                 }
-                className={`group flex flex-col overflow-hidden rounded-[16px] border-2 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468] focus-visible:ring-offset-2 ${
+                className={`group flex cursor-pointer flex-row items-stretch overflow-hidden rounded-[14px] border-2 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468] focus-visible:ring-offset-1 ${
                   isBooked
                     ? 'border-[#efc4be] bg-[#fdf6f4] hover:border-[#dca59e]'
                     : 'border-[#bfe2ca] bg-[#f4fbf6] hover:border-[#79b996]'
                 }`}
               >
-                <div className="relative h-[68px] w-full overflow-hidden bg-[#0e283e] sm:h-[76px]">
+                <div className="relative w-[84px] shrink-0 overflow-hidden bg-[#0e283e]">
                   {room.image ? (
                     <img
                       src={room.image}
                       alt={room.alt}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                     />
                   ) : null}
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#071827]/85 via-[#071827]/20 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#071827]/75 via-transparent to-transparent"
                   />
-                  <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-baseline gap-1 rounded-lg border border-white/15 bg-black/35 px-1.5 py-0.5 backdrop-blur-md">
-                      <span className="text-[7px] font-bold uppercase tracking-[0.12em] text-white/65">
-                        Room
-                      </span>
-                      <span className="font-display text-[13px] font-semibold leading-none text-white">
-                        {room.number}
-                      </span>
+                  <span className="absolute bottom-1.5 left-1.5 inline-flex items-baseline gap-0.5 rounded-md border border-white/15 bg-black/45 px-1.5 py-0.5 backdrop-blur-md">
+                    <span className="text-[7px] font-bold uppercase text-white/70">R</span>
+                    <span className="text-[11px] font-bold leading-none text-white">
+                      {room.number}
                     </span>
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col justify-between px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <p className="truncate text-[11.5px] font-bold leading-tight text-ink">
+                      {room.roomTypeName}
+                    </p>
                     <span
-                      className={`rounded-full border px-1.5 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.06em] sm:px-2 sm:text-[8px] sm:tracking-[0.1em] ${
+                      className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.08em] ${
                         isBooked
                           ? 'border-[#efc4be]/80 bg-[#fdf1ef] text-[#b9564d]'
                           : 'border-[#b9dfc7]/80 bg-[#eaf7ee] text-[#1f6b48]'
                       }`}
                     >
-                      {isBooked ? (
-                        <>
-                          <span className="sm:hidden">
-                            {booking.stay.checkIn === selectedDate
-                              ? 'Arriving'
-                              : 'Staying'}
-                          </span>
-                          <span className="hidden sm:inline">
-                            {booking.stay.checkIn === selectedDate
-                              ? 'Booked · arriving'
-                              : 'Booked · staying'}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="sm:hidden">Free</span>
-                          <span className="hidden sm:inline">Free · no booking</span>
-                        </>
-                      )}
+                      {isBooked
+                        ? booking.stay.checkIn === selectedDate
+                          ? 'Arriving'
+                          : 'Booked'
+                        : 'Free'}
                     </span>
                   </div>
-                  <div className="absolute inset-x-2 bottom-1.5 flex items-center justify-between gap-2">
-                    <p className="truncate text-[10px] font-bold text-white drop-shadow-sm">
-                      {room.roomTypeName}
-                    </p>
-                    <p className="shrink-0 text-[9px] font-bold text-[#e8ce9c]">
-                      {formatINR(room.price)}
-                      <span className="text-[7px] font-medium text-white/65">/nt</span>
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex flex-1 flex-col p-2 sm:p-2.5">
                   {isBooked ? (
-                    <>
-                      <p className="truncate text-[11px] font-bold text-ink">
+                    <div className="mt-1">
+                      <p className="truncate text-[10.5px] font-semibold text-[#9f443c]">
                         {getGuestName(booking)}
                       </p>
-                      <p className="mt-0.5 truncate text-[8.5px] font-semibold text-[#b9564d]">
-                        {booking.stay.checkIn === selectedDate
-                          ? 'Check-in day · not occupied yet'
-                          : 'Guest staying · occupied'}
+                      <p className="mt-0.5 flex items-center justify-between gap-2 text-[9px] text-ink-muted">
+                        <span className="truncate">
+                          {formatDisplayDate(booking.stay.checkIn)} –{' '}
+                          {formatDisplayDate(booking.stay.checkOut)}
+                        </span>
+                        <span className="shrink-0 font-bold text-[#9f443c]">
+                          View →
+                        </span>
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 truncate text-[9px] text-ink-muted">
-                        <CalendarDays className="h-2.5 w-2.5 shrink-0" />
-                        {formatDisplayDate(booking.stay.checkIn)} –{' '}
-                        {formatDisplayDate(booking.stay.checkOut)}
-                      </p>
-                      <p className="mt-0.5 truncate text-[9px] text-ink-muted">
-                        {formatGuestBreakdown(
-                          booking.stay.guests || { adults: 1, children: 0 },
-                        )}{' '}
-                        · {formatINR(booking.pricing?.total || 0)}
-                      </p>
-                    </>
+                    </div>
                   ) : (
-                    <>
-                      <p className="flex items-center gap-1 truncate text-[10.5px] font-bold text-[#1f6b48]">
-                        <CheckCircle2 className="h-3 w-3 shrink-0" />
-                        Free on this date
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <p className="truncate text-[9.5px] text-ink-muted">
+                        {formatINR(room.price)}/nt · {room.bed}
                       </p>
-                      <p className="mt-0.5 truncate text-[9px] text-ink-muted">
-                        {room.bed} · {room.guests}
-                      </p>
-                      <p className="mt-0.5 text-[8.5px] font-semibold text-[#1f6b48]">
-                        No booking for this night
-                      </p>
-                    </>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[9.5px] font-bold text-[#1a4468]">
+                        Book →
+                      </span>
+                    </div>
                   )}
-
-                  <div className="mt-auto flex items-center justify-end pt-2">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[9px] font-bold ${
-                        isBooked ? 'text-[#9f443c]' : 'text-[#1a4468]'
-                      }`}
-                    >
-                      {isBooked ? 'View booking' : 'Mark booked'}
-                      <span aria-hidden="true">→</span>
-                    </span>
-                  </div>
                 </div>
               </button>
             )
           })}
         </div>
+      </div>
       </div>
 
       {modal?.type === 'book' ? (

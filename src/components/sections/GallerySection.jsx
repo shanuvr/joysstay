@@ -19,9 +19,9 @@ const GALLERY_ITEMS = [
     alt: 'Spacious deluxe room with crisp linens and navy accent pillows',
   },
   {
-    src: '/pictures/gallery5.jpg',
-    title: 'Lounge & Reception',
-    alt: 'Warm welcoming lounge and reception area with evening lighting',
+    src: '/pictures/gallery5.png',
+    title: 'Warm Hallway',
+    alt: 'Warmly lit welcoming corridor and guest room doors at JoysStay',
   },
   {
     src: '/pictures/room2/room2-front.png',
