@@ -3,10 +3,13 @@ import {
   BedDouble,
   CalendarDays,
   CheckCircle2,
+  Pencil,
+  Plus,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { JoysStayLogo } from '../components/hero/Icons'
 import { ADMIN_ROOMS } from '../data/adminRooms'
+import { ROOMS } from '../data/rooms'
 import {
   formatDisplayDate,
   formatINR,
@@ -14,7 +17,20 @@ import {
   parseISODate,
   todayISO,
 } from '../utils/booking'
-import { LobbyIllustration, RoomIllustration } from './BookingsWorkspace'
+import { LobbyIllustration } from './BookingsWorkspace'
+import RoomEditModal from './RoomEditModal'
+
+function createInitialRooms() {
+  return ADMIN_ROOMS.map((unit) => {
+    const type = ROOMS.find((item) => item.id === unit.roomTypeId) || {}
+    return {
+      ...type,
+      ...unit,
+      roomTypeId: unit.roomTypeId,
+      roomTypeName: type.name || unit.roomTypeName,
+    }
+  })
+}
 
 const ROOM_STATUS = {
   ENABLED: 'enabled',
@@ -99,7 +115,7 @@ function DateBox({ id, label, value, onChange }) {
   )
 }
 
-function RoomControlCard({ room, status, onChange }) {
+function RoomControlCard({ room, status, onChange, onEdit }) {
   const meta = STATUS_META[status] || STATUS_META[ROOM_STATUS.ENABLED]
 
   return (
@@ -126,17 +142,38 @@ function RoomControlCard({ room, status, onChange }) {
             {room.number}
           </p>
         </div>
-        <span
-          className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.06em] sm:gap-1 sm:px-2 sm:text-[8.5px] sm:tracking-[0.1em] ${meta.pill}`}
-        >
-          <span className={`h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5 ${meta.dot}`} />
-          {meta.label}
-        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onEdit?.(room)}
+            aria-label={`Edit room ${room.number}`}
+            title={`Edit ${room.number} details`}
+            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-[#0e283e]/10 bg-white/85 text-ink-muted shadow-sm transition hover:border-[#1a4468]/35 hover:bg-white hover:text-[#1a4468] sm:h-7 sm:w-7"
+          >
+            <Pencil className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+          </button>
+          <span
+            className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.06em] sm:gap-1 sm:px-2 sm:text-[8.5px] sm:tracking-[0.1em] ${meta.pill}`}
+          >
+            <span className={`h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5 ${meta.dot}`} />
+            {meta.label}
+          </span>
+        </div>
       </div>
 
       <div className="relative mt-1 flex flex-1 items-center gap-1.5 sm:gap-2">
-        <div className="w-[36%] max-w-[60px] shrink-0 sm:w-[38%] sm:max-w-[84px]">
-          <RoomIllustration tone={meta.tone} />
+        <div className="w-[36%] max-w-[60px] shrink-0 overflow-hidden rounded-lg border border-black/5 bg-white sm:w-[38%] sm:max-w-[84px]">
+          {room.image ? (
+            <img
+              src={room.image}
+              alt={room.alt || `${room.roomTypeName} ${room.number}`}
+              className="aspect-[4/3] w-full object-cover"
+            />
+          ) : (
+            <div className="flex aspect-[4/3] w-full items-center justify-center bg-[#eef3f8] text-[#1a4468]">
+              <BedDouble className="h-4 w-4" />
+            </div>
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10.5px] font-bold leading-tight text-ink sm:text-[11.5px]">
@@ -221,7 +258,7 @@ function LobbyBlock() {
   )
 }
 
-function RoomGrid({ rooms, statuses, onChange, includeLobby }) {
+function RoomGrid({ rooms, statuses, onChange, onEdit, includeLobby }) {
   return (
     <div className="rounded-[16px] border border-white/10 bg-[#f8f4ec] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
       <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 sm:gap-2 xl:grid-cols-3">
@@ -231,6 +268,7 @@ function RoomGrid({ rooms, statuses, onChange, includeLobby }) {
             room={room}
             status={statuses[room.id] || ROOM_STATUS.ENABLED}
             onChange={(nextStatus) => onChange(room.id, nextStatus)}
+            onEdit={onEdit}
           />
         ))}
         {includeLobby && <LobbyBlock />}
@@ -254,6 +292,9 @@ export default function RoomsWorkspace() {
   const [fromDate, setFromDate] = useState(() => todayISO())
   const [toDate, setToDate] = useState(() => todayISO())
   const [statusesByRange, setStatusesByRange] = useState({})
+  const [roomRecords, setRoomRecords] = useState(createInitialRooms)
+  const [editingRoomId, setEditingRoomId] = useState(null)
+  const [newRoomDraft, setNewRoomDraft] = useState(null)
   const rangeKey = `${fromDate}:${toDate}`
   const rangeStatuses = statusesByRange[rangeKey] || EMPTY_STATUSES
 
@@ -287,12 +328,68 @@ export default function RoomsWorkspace() {
 
   const rooms = useMemo(
     () =>
-      ADMIN_ROOMS.map((room) => ({
+      roomRecords.map((room) => ({
         ...room,
         status: rangeStatuses[room.id] || ROOM_STATUS.ENABLED,
       })),
-    [rangeStatuses],
+    [rangeStatuses, roomRecords],
   )
+
+  const editingRoom = editingRoomId
+    ? roomRecords.find((room) => room.id === editingRoomId) || null
+    : newRoomDraft
+
+  const handleAddRoom = () => {
+    const highestNumber = roomRecords.reduce((max, room) => {
+      const value = Number(room.number)
+      return Number.isFinite(value) ? Math.max(max, value) : max
+    }, 100)
+    const nextNumber = String(highestNumber + 1)
+    setNewRoomDraft({
+      id: `room-${nextNumber}`,
+      number: nextNumber,
+      roomTypeId: `room-type-${nextNumber}`,
+      roomTypeName: 'New Room',
+      name: 'New Room',
+      price: '',
+      originalPrice: '',
+      guests: '2 Adults',
+      bed: '1 King Bed',
+      size: '1098 sq ft',
+      view: 'Private Bathroom',
+      badge: '',
+      tagline: '',
+      description: '',
+      image: '',
+      alt: '',
+      gallery: [],
+      amenities: [],
+      goodToKnow: [],
+    })
+  }
+
+  const closeEditor = () => {
+    setEditingRoomId(null)
+    setNewRoomDraft(null)
+  }
+
+  const handleSaveRoom = (updated) => {
+    if (newRoomDraft && updated.id === newRoomDraft.id) {
+      setRoomRecords((current) => [
+        ...current,
+        { ...updated, roomTypeName: updated.name },
+      ])
+    } else {
+      setRoomRecords((current) =>
+        current.map((room) =>
+          room.id === updated.id
+            ? { ...room, ...updated, roomTypeName: updated.name }
+            : room,
+        ),
+      )
+    }
+    closeEditor()
+  }
 
   const counts = rooms.reduce(
     (totals, room) => {
@@ -399,6 +496,14 @@ export default function RoomsWorkspace() {
                 classes="border-[#d3dbe2] bg-[#eef1f4] text-[#475467]"
                 dot="bg-[#667085]"
               />
+              <button
+                type="button"
+                onClick={handleAddRoom}
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#173e5e] to-[#0e283e] px-3 text-[10px] font-semibold text-white shadow-[0_6px_16px_rgba(14,40,62,0.18)] transition hover:from-[#1d4b70] hover:to-[#12324d] active:scale-[0.97]"
+              >
+                <Plus className="h-3 w-3" strokeWidth={2.4} />
+                Add room
+              </button>
             </div>
           </div>
 
@@ -424,7 +529,7 @@ export default function RoomsWorkspace() {
                     JoysStay House
                   </p>
                   <p className="text-[8.5px] text-white/50">
-                    5 rooms · lobby
+                    {rooms.length} rooms · lobby
                   </p>
                 </div>
               </div>
@@ -437,11 +542,22 @@ export default function RoomsWorkspace() {
               rooms={rooms}
               statuses={rangeStatuses}
               onChange={handleStatusChange}
+              onEdit={(room) => setEditingRoomId(room.id)}
               includeLobby
             />
           </div>
         </div>
       </div>
+
+      {editingRoom ? (
+        <RoomEditModal
+          key={editingRoom.id}
+          room={editingRoom}
+          isNew={Boolean(newRoomDraft)}
+          onClose={closeEditor}
+          onSave={handleSaveRoom}
+        />
+      ) : null}
     </section>
   )
 }

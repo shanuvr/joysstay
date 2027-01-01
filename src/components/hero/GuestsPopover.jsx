@@ -115,6 +115,7 @@ export default function GuestsPopover({
   placement = 'top',
 }) {
   const isField = variant === 'field'
+  const isHero = variant === 'hero'
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
 
@@ -158,18 +159,26 @@ export default function GuestsPopover({
         aria-label={`Select guests, currently ${formatGuestsSummary(value)}`}
         className={
           compact
-              ? 'flex cursor-pointer items-center gap-1 px-2 text-left focus:outline-none'
+              ? 'flex cursor-pointer items-center gap-1.5 px-2 text-left focus:outline-none'
               : isField
                 ? 'group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#fbf9f5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:rounded-none sm:px-2 sm:py-2'
-                : 'group flex w-full cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 text-left transition-colors hover:bg-[#f2f6fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:py-1.5 sm:pl-2.5 sm:pr-3'
+                : isHero
+                  ? 'group flex h-[62px] w-full cursor-pointer items-center gap-3 rounded-full pl-5 pr-5 text-left transition-colors hover:bg-[#f5f8fb] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30'
+                  : 'group flex w-full cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 text-left transition-colors hover:bg-[#f2f6fa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4468]/30 sm:py-1.5 sm:pl-2.5 sm:pr-3'
         }
       >
         {isField ? (
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#edf3fa] text-[#1a4468]">
             <UserIcon className="h-4 w-4" />
           </span>
+        ) : isHero ? (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-[#0c2a4a] transition-colors group-hover:bg-[#e3ecf5]">
+            <UserIcon className="h-[18px] w-[18px]" />
+          </span>
         ) : compact ? (
-          <UserIcon className="h-[14px] w-[14px] shrink-0 text-[#174266]" />
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-[#0c2a4a]">
+            <UserIcon className="h-[13px] w-[13px]" />
+          </span>
         ) : (
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ebf2f8] text-[#174266] transition-colors group-hover:bg-[#dde9f5]">
             <UserIcon className="h-[17px] w-[17px]" />
@@ -178,17 +187,19 @@ export default function GuestsPopover({
         <span
           className={
             compact
-              ? 'whitespace-nowrap leading-[12.5px]'
+              ? 'whitespace-nowrap leading-[12px]'
               : 'flex min-w-0 flex-1 flex-col'
           }
         >
           <span
             className={
               compact
-                ? 'block text-[9.5px] font-bold text-[#0e283e]'
+                ? 'block text-[8.5px] font-medium text-[#5a6c7e]'
                 : isField
                   ? 'text-[9.5px] font-bold uppercase tracking-[0.1em] leading-tight text-ink-muted'
-                  : 'text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]'
+                  : isHero
+                    ? 'text-[12.5px] font-medium leading-tight text-[#5a6c7e]'
+                    : 'text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]'
             }
           >
             Guests
@@ -196,10 +207,12 @@ export default function GuestsPopover({
           <span
             className={
               compact
-                ? 'block text-[8.5px] font-medium text-[#5c7082]'
+                ? 'block text-[9.5px] font-semibold text-[#08223d]'
                 : isField
                   ? 'truncate text-[12px] font-semibold leading-snug text-ink'
-                  : 'truncate text-[13px] font-semibold leading-snug text-[#0e283e]'
+                  : isHero
+                    ? 'mt-0.5 truncate text-[16.5px] font-semibold leading-tight text-[#08223d]'
+                    : 'truncate text-[13px] font-semibold leading-snug text-[#0e283e]'
             }
           >
             {summary}
@@ -207,8 +220,11 @@ export default function GuestsPopover({
         </span>
         {!compact && (
           <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[#626f7a] transition-transform duration-200 ${open ? 'rotate-180 text-[#0e283e]' : ''
-              }`}
+            className={`shrink-0 transition-transform duration-200 ${
+              isHero
+                ? 'h-[17px] w-[17px] text-[#0c2a4a]'
+                : 'h-4 w-4 text-[#626f7a]'
+            } ${open ? 'rotate-180 text-[#0e283e]' : ''}`}
           />
         )}
       </button>
@@ -221,7 +237,9 @@ export default function GuestsPopover({
           className={`absolute z-[80] w-[290px] rounded-[20px] border border-[#0e283e]/10 bg-white p-4 shadow-[0_20px_55px_rgba(10,31,50,0.24)] ${
             placement === 'bottom'
               ? 'left-0 top-[calc(100%+10px)] sm:left-auto sm:right-0'
-              : 'bottom-[calc(100%+18px)] right-0'
+              : isHero
+                ? 'bottom-[calc(100%+22px)] right-0'
+                : 'bottom-[calc(100%+18px)] right-0'
           }`}
         >
           <PanelContent

@@ -1,7 +1,8 @@
+import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import GuestsPopover from './GuestsPopover'
-import { ArrowRightIcon, CalendarIcon } from './Icons'
+import { ArrowRightIcon, BedIcon, CalendarIcon } from './Icons'
 
 function formatShortDate(iso) {
   if (!iso) return null
@@ -13,21 +14,12 @@ function formatShortDate(iso) {
   })
 }
 
-function getNightCount(start, end) {
-  if (!start || !end || end <= start) return 0
-  const s = new Date(`${start}T00:00:00`)
-  const e = new Date(`${end}T00:00:00`)
-  return Math.round((e - s) / 86400000)
-}
-
 export default function HeroBookingBar({ onSubmit }) {
   const navigate = useNavigate()
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [guests, setGuests] = useState({ adults: 2, children: 0 })
   const [feedback, setFeedback] = useState(null)
-
-  const nights = getNightCount(checkIn, checkOut)
 
   const showFeedback = (message, tone = 'info') => {
     setFeedback({ message, tone })
@@ -41,11 +33,7 @@ export default function HeroBookingBar({ onSubmit }) {
   const handleAction = (e) => {
     e.preventDefault()
 
-    if (!checkIn || !checkOut) {
-      showFeedback('Please select your check-in and check-out dates.', 'error')
-      return
-    }
-    if (checkOut <= checkIn) {
+    if (checkIn && checkOut && checkOut <= checkIn) {
       showFeedback('Check-out must be after check-in.', 'error')
       return
     }
@@ -59,143 +47,108 @@ export default function HeroBookingBar({ onSubmit }) {
     onSubmit?.(payload)
     setFeedback(null)
     window.clearTimeout(window.__joysstayToastTimer)
+
     const params = new URLSearchParams({
-      checkIn,
-      checkOut,
       adults: String(guests.adults),
       children: String(guests.children),
     })
+    if (checkIn) params.set('checkIn', checkIn)
+    if (checkOut) params.set('checkOut', checkOut)
     navigate(`/rooms?${params.toString()}`)
   }
 
   return (
-    <div className="relative z-40 w-full max-w-[680px]">
-      <div className="rounded-[27.5px] bg-gradient-to-br from-[#e2c693]/75 via-[#9cc0df]/55 to-white/25 p-[1.5px] shadow-[0_26px_60px_rgba(4,16,28,0.46),0_0_24px_rgba(156,192,223,0.14)]">
-        <form
-          onSubmit={handleAction}
-          className="relative flex min-h-[144px] flex-col justify-between rounded-[26px] bg-gradient-to-br from-[#1b4366] via-[#14334e] to-[#0e263c] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md sm:px-5 sm:py-4"
-        >
-        {/* Top Row — clean title + frosted rate pill */}
-        <div className="flex items-center justify-between gap-3 px-1">
-          <div className="flex items-baseline gap-2.5">
-            <p className="font-display text-[19px] font-medium leading-none tracking-[-0.01em] text-white">
-              {nights > 0
-                ? `${nights} ${nights === 1 ? 'night' : 'nights'} selected`
-                : 'Book your stay'}
-            </p>
-            {nights === 0 && (
-              <span className="hidden text-[11.5px] font-medium text-white/62 sm:inline">
-                Direct rates
-              </span>
-            )}
-          </div>
-
-          <span className="inline-flex items-baseline gap-1 rounded-full border border-white/18 bg-white/10 px-3 py-1 text-[11.5px] font-medium text-white/80 tabular-nums">
-            From <b className="font-semibold text-white">₹1,615</b> / night
+    <div className="relative z-40 w-full">
+      <form
+        onSubmit={handleAction}
+        className="grid h-[78px] w-full grid-cols-[1fr_auto_1fr_auto_0.95fr_auto] items-center rounded-full border border-[#0a2540]/6 bg-white py-1.5 pl-2.5 pr-2 shadow-[0_24px_56px_rgba(3,18,34,0.32)]"
+      >
+        {/* Check In */}
+        <label className="group relative flex h-[62px] cursor-pointer items-center gap-3 rounded-full pl-4 pr-5 transition-colors hover:bg-[#f5f8fb]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-[#0c2a4a] transition-colors group-hover:bg-[#e3ecf5]">
+            <CalendarIcon className="h-[18px] w-[18px]" />
           </span>
-        </div>
-
-        {/* Crisp White Pill Bar — soft blue icon chips + razor hairlines + luminous blue CTA */}
-        <div className="mt-3 grid grid-cols-1 items-center gap-2 rounded-[20px] bg-white p-2 shadow-[0_14px_30px_rgba(4,14,24,0.28)] sm:grid-cols-[1fr_auto_1fr_auto_1.15fr_auto] sm:gap-0 sm:rounded-full sm:p-1.5">
-          {/* Check In */}
-          <label className="group relative flex cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 transition-colors hover:bg-[#f2f6fa] sm:py-1.5 sm:pl-2 sm:pr-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ebf2f8] text-[#174266] transition-colors group-hover:bg-[#dde9f5]">
-              <CalendarIcon className="h-[17px] w-[17px]" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[12.5px] font-medium leading-tight text-[#5a6c7e]">
+              Check In
             </span>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]">
-                Check In
-              </span>
-              <span
-                className={`truncate text-[13px] leading-snug ${
-                  checkIn
-                    ? 'font-semibold text-[#0e283e]'
-                    : 'font-medium text-[#526577]'
-                }`}
-              >
-                {formatShortDate(checkIn) || 'Select date'}
-              </span>
-            </div>
-            <input
-              type="date"
-              value={checkIn}
-              onChange={(e) => {
-                const next = e.target.value
-                setCheckIn(next)
-                if (checkOut && next && checkOut < next) setCheckOut('')
-              }}
-              aria-label="Check In date"
-              className="hero-date-input absolute inset-0 h-full w-full opacity-0"
-            />
-          </label>
-
-          <span
-            aria-hidden="true"
-            className="hidden h-7 w-px bg-[#0e283e]/12 sm:block"
-          />
-
-          {/* Check Out */}
-          <label className="group relative flex cursor-pointer items-center gap-2.5 rounded-full px-2.5 py-2 transition-colors hover:bg-[#f2f6fa] sm:py-1.5 sm:pl-2.5 sm:pr-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ebf2f8] text-[#174266] transition-colors group-hover:bg-[#dde9f5]">
-              <CalendarIcon className="h-[17px] w-[17px]" />
+            <span className="mt-0.5 truncate text-[16.5px] font-semibold leading-tight text-[#08223d]">
+              {formatShortDate(checkIn) || 'Select date'}
             </span>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#5c7082]">
-                Check Out
-              </span>
-              <span
-                className={`truncate text-[13px] leading-snug ${
-                  checkOut
-                    ? 'font-semibold text-[#0e283e]'
-                    : 'font-medium text-[#526577]'
-                }`}
-              >
-                {formatShortDate(checkOut) || 'Select date'}
-              </span>
-            </div>
-            <input
-              type="date"
-              value={checkOut}
-              min={checkIn || undefined}
-              onChange={(e) => setCheckOut(e.target.value)}
-              aria-label="Check Out date"
-              className="hero-date-input absolute inset-0 h-full w-full opacity-0"
-            />
-          </label>
-
-          <span
-            aria-hidden="true"
-            className="hidden h-7 w-px bg-[#0e283e]/12 sm:block"
+          </div>
+          <ChevronDown className="h-[17px] w-[17px] shrink-0 text-[#0c2a4a]" />
+          <input
+            type="date"
+            value={checkIn}
+            onChange={(e) => {
+              const next = e.target.value
+              setCheckIn(next)
+              if (checkOut && next && checkOut < next) setCheckOut('')
+              setFeedback(null)
+            }}
+            aria-label="Check In date"
+            className="hero-date-input absolute inset-0 h-full w-full opacity-0"
           />
+        </label>
 
-          {/* Guests Popover */}
-          <GuestsPopover value={guests} onChange={setGuests} />
+        <span aria-hidden="true" className="h-9 w-px bg-[#0b2139]/12" />
 
-          {/* Luminous Steel-Blue CTA */}
-          <button
-            type="submit"
-            className="group flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-gradient-to-r from-[#1f5785] to-[#123857] px-5 py-3 text-[13.5px] font-semibold whitespace-nowrap text-white shadow-[0_8px_22px_rgba(20,62,96,0.4)] transition-all duration-200 hover:from-[#2669a0] hover:to-[#18486f] active:scale-[0.98] sm:ml-1.5 sm:min-w-[144px] sm:px-6 sm:py-3.5"
-          >
-            <span>Book Room</span>
-            <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </button>
-        </div>
-        </form>
-      </div>
+        {/* Check Out */}
+        <label className="group relative flex h-[62px] cursor-pointer items-center gap-3 rounded-full pl-5 pr-5 transition-colors hover:bg-[#f5f8fb]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-[#0c2a4a] transition-colors group-hover:bg-[#e3ecf5]">
+            <CalendarIcon className="h-[18px] w-[18px]" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[12.5px] font-medium leading-tight text-[#5a6c7e]">
+              Check Out
+            </span>
+            <span className="mt-0.5 truncate text-[16.5px] font-semibold leading-tight text-[#08223d]">
+              {formatShortDate(checkOut) || 'Select date'}
+            </span>
+          </div>
+          <ChevronDown className="h-[17px] w-[17px] shrink-0 text-[#0c2a4a]" />
+          <input
+            type="date"
+            value={checkOut}
+            min={checkIn || undefined}
+            onChange={(e) => {
+              setCheckOut(e.target.value)
+              setFeedback(null)
+            }}
+            aria-label="Check Out date"
+            className="hero-date-input absolute inset-0 h-full w-full opacity-0"
+          />
+        </label>
 
-      {/* Lightweight feedback pill */}
+        <span aria-hidden="true" className="h-9 w-px bg-[#0b2139]/12" />
+
+        {/* Guests Popover (opens above bar) */}
+        <GuestsPopover value={guests} onChange={setGuests} variant="hero" />
+
+        {/* Prominent Champagne-Gold CTA */}
+        <button
+          type="submit"
+          className="group ml-1.5 flex h-[62px] min-w-[218px] cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#f6d686] to-[#e6b64c] px-7 text-[16.5px] font-semibold whitespace-nowrap text-[#08233f] shadow-[0_10px_22px_rgba(230,182,76,0.34)] transition-all duration-200 hover:from-[#f8de9c] hover:to-[#ecc15e] active:scale-[0.985]"
+        >
+          <BedIcon className="h-[19px] w-[19px] shrink-0 text-[#08233f]" />
+          <span>Book Room</span>
+          <ArrowRightIcon className="h-[18px] w-[18px] shrink-0 text-[#08233f] transition-transform duration-200 group-hover:translate-x-0.5" />
+        </button>
+      </form>
+
+      {/* Lightweight validation feedback pill — absolutely positioned so layout never shifts */}
       {feedback && (
         <div
           role={feedback.tone === 'error' ? 'alert' : 'status'}
-          className={`mt-2.5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[12.5px] font-medium shadow-lg backdrop-blur-md ${
+          className={`absolute left-1/2 top-[calc(100%+12px)] inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-5 py-2 text-[13.5px] font-medium whitespace-nowrap shadow-xl backdrop-blur-md ${
             feedback.tone === 'error'
-              ? 'border-[#fda29b]/40 bg-[#7a271a]/92 text-[#fee4e2]'
-              : 'border-white/20 bg-forest/92 text-white'
+              ? 'border-[#fda29b]/50 bg-[#7a271a]/94 text-[#fee4e2]'
+              : 'border-white/25 bg-[#082442]/94 text-white'
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              feedback.tone === 'error' ? 'bg-[#fda29b]' : 'bg-white'
+              feedback.tone === 'error' ? 'bg-[#fda29b]' : 'bg-[#f2cf78]'
             }`}
           />
           <span>{feedback.message}</span>

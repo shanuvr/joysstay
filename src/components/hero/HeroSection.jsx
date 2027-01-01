@@ -12,9 +12,9 @@ import {
   PhoneIcon,
 } from './Icons'
 
-// Every number below is a pixel position on the 1536px-wide reference design.
+// Every number below is a pixel position on the 1536px-wide reference canvas.
 const W = 1536
-const H = 700
+const H = 740
 
 const SLIDES = [
   '/pictures/room1/room1-front.png',
@@ -24,20 +24,36 @@ const SLIDES = [
   '/pictures/room5/room5-front.png',
 ]
 
-const PHOTO =
-  'M775,117 L1070,84 Q1096,81 1105,101 L1119,128 Q1129,149 1156,146 L1418,125 Q1455,123 1448,166 L1345,540 C1322,600 1225,646 1145,646 L698,560 Q636,542 645,480 L727,166 Q739,124 775,117 Z'
+// Clean full-bleed rounded arch room frame tucked under the navy wave and bottom cream sweep
+const PHOTO_ARCH =
+  'M640,740 L640,260 C640,124 736,88 946,88 L1536,80 L1536,740 Z'
+
+// Smooth organic navy wave matching Boutique Stay Booking Experience.png
+const NAVY_WAVE =
+  'M0,0 H412 C450,70 502,128 588,162 C686,202 756,246 756,318 C756,396 704,458 696,528 C688,596 742,630 855,624 C950,618 1030,610 1110,624 C970,636 860,656 710,680 C520,710 410,714 310,710 C190,704 82,676 0,626 Z'
+
+// Soft cream bottom transition wave that separates photo & navy wave cleanly into OurStaySection
+const CREAM_BOTTOM_WAVE =
+  'M0,628 C86,678 194,704 312,710 C432,716 540,700 712,664 C852,634 942,612 1046,620 C1168,628 1280,688 1412,704 C1468,710 1508,710 1536,708 V740 H0 Z'
+
+// Tapered champagne-gold wave edge ribbons
+const GOLD_RIBBON_TOP =
+  'M408,0 C446,72 500,130 588,162 C504,124 454,66 420,0 Z'
+
+const GOLD_RIBBON_BOTTOM =
+  'M0,618 C88,670 198,698 316,706 C348,708 378,709 404,708 C374,712 342,713 308,711 C190,704 82,678 0,631 Z'
 
 const FEATURES = [
-  { label: 'Prime Location', Icon: MapPinIcon, x: 101 },
-  { label: 'Cozy Rooms', Icon: BedIcon, x: 289 },
-  { label: 'Warm Service', Icon: HeartIcon, x: 452 },
+  { label: 'Prime Location', Icon: MapPinIcon, x: 104 },
+  { label: 'Cozy Rooms', Icon: BedIcon, x: 300 },
+  { label: 'Warm Service', Icon: HeartIcon, x: 478 },
 ]
 
 const LINKS = [
-  ['Rooms', '/rooms', 678],
-  ['Amenities', '#amenities', 781],
-  ['Gallery', '#gallery', 884],
-  ['About', '#about', 975],
+  ['Rooms', '/rooms', 706],
+  ['Amenities', '#amenities', 818],
+  ['Gallery', '#gallery', 926],
+  ['About', '#about', 1024],
 ]
 
 const at = (left, top, extra) => ({ position: 'absolute', left, top, ...extra })
@@ -70,50 +86,62 @@ function HeroDesktop() {
         className="absolute left-0 top-0 origin-top-left"
         style={{ width: W, height: H, transform: `scale(${scale})` }}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="absolute inset-0">
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="pointer-events-none absolute inset-0">
           <defs>
             <clipPath id="hero-photo">
-              <path d={PHOTO} />
+              <path d={PHOTO_ARCH} />
             </clipPath>
-            <linearGradient id="twilight-wave" x1="0%" y1="0%" x2="88%" y2="100%">
-              <stop offset="0%" stopColor="#173e5e" />
-              <stop offset="52%" stopColor="#102c44" />
-              <stop offset="100%" stopColor="#0a1f32" />
+            <linearGradient id="navy-hero-wave" x1="0%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor="#0b2b4c" />
+              <stop offset="55%" stopColor="#061e38" />
+              <stop offset="100%" stopColor="#041529" />
+            </linearGradient>
+            <linearGradient id="gold-ribbon-top" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f5d98e" />
+              <stop offset="65%" stopColor="#dfb052" />
+              <stop offset="100%" stopColor="#dfb052" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="gold-ribbon-bottom" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#f2ce78" />
+              <stop offset="62%" stopColor="#e2b453" />
+              <stop offset="100%" stopColor="#e2b453" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* twilight blue wave */}
-          <path
-            fill="url(#twilight-wave)"
-            d="M0,0 H416 C438,48 455,95 505,115 C590,148 690,165 706,245 C715,330 660,420 668,480 L720,610 C640,665 420,700 240,694 C140,690 60,675 0,655 Z"
-          />
-
-          {/* soft mist-stone layers */}
-          <path fill="#DDE2EC" d="M1095,136 L1112,118 L1374,93 Q1408,90 1405,126 L1400,200 L1150,200 Z" />
-          <path fill="#CBD3E2" d="M1400,208 L1448,209 Q1486,212 1478,248 L1386,550 Q1368,598 1305,601 L1190,610 L1200,400 Z" />
-
-          {/* photo */}
+          {/* 1. Full-bleed right-side room photo */}
           <g clipPath="url(#hero-photo)">
             {SLIDES.map((src, i) => (
               <image
                 key={src}
                 href={src}
-                x="636"
-                y="82"
-                width="820"
-                height="566"
+                x="640"
+                y="76"
+                width="896"
+                height="650"
                 preserveAspectRatio="xMidYMid slice"
                 style={{ opacity: i === active ? 1 : 0, transition: 'opacity 650ms ease' }}
               />
             ))}
           </g>
 
-          <Sprig x={-22} y={70} angle={62} />
-          <Sprig x={1556} y={34} angle={152} />
+          {/* 2. Deep navy organic wave */}
+          <path fill="url(#navy-hero-wave)" d={NAVY_WAVE} />
+
+          {/* 3. Subtle champagne-gold wave ribbons */}
+          <path fill="url(#gold-ribbon-top)" d={GOLD_RIBBON_TOP} />
+          <path fill="url(#gold-ribbon-bottom)" d={GOLD_RIBBON_BOTTOM} />
+
+          {/* 4. Clean cream bottom sweep into OurStaySection */}
+          <path fill="#faf6f0" d={CREAM_BOTTOM_WAVE} />
+
+          {/* 5. Soft blurred corner foliage */}
+          <Sprig x={-18} y={84} angle={38} size={0.55} tone="lush" />
+          <Sprig x={1548} y={24} angle={150} size={0.62} tone="lush" />
+          <Sprig x={1550} y={718} angle={218} size={0.65} tone="lush" />
         </svg>
 
-        {/* navbar */}
-        <a href="#home" style={at(96, 12)} className="flex items-center">
+        {/* Navbar */}
+        <a href="#home" style={at(86, 18)} className="flex items-center">
           <img
             src="/pictures/joysstay-logo-white.png"
             alt="JoysStay — Comfort Stay Always"
@@ -123,8 +151,8 @@ function HeroDesktop() {
 
         <a
           href="#home"
-          style={at(544, 19, { width: 77, height: 36 })}
-          className="flex items-center justify-center rounded-full bg-[#102c44] text-[14px] font-semibold text-white"
+          style={at(562, 24, { width: 88, height: 42 })}
+          className="flex items-center justify-center rounded-full bg-[#082442] text-[14.5px] font-semibold text-white shadow-sm"
         >
           Home
         </a>
@@ -133,8 +161,8 @@ function HeroDesktop() {
             <Link
               key={label}
               to={href}
-              style={at(x, 26, { transform: 'translateX(-50%)' })}
-              className="text-[14px] font-semibold leading-[22px] text-ink transition-colors hover:text-forest"
+              style={at(x, 34, { transform: 'translateX(-50%)' })}
+              className="text-[14.5px] font-semibold leading-[22px] text-[#0e2238] transition-colors hover:text-[#1d4e7d]"
             >
               {label}
             </Link>
@@ -142,86 +170,102 @@ function HeroDesktop() {
             <a
               key={label}
               href={href}
-              style={at(x, 26, { transform: 'translateX(-50%)' })}
-              className="text-[14px] font-semibold leading-[22px] text-ink"
+              style={at(x, 34, { transform: 'translateX(-50%)' })}
+              className="text-[14.5px] font-semibold leading-[22px] text-[#0e2238] transition-colors hover:text-[#1d4e7d]"
             >
               {label}
             </a>
           ),
         )}
 
-        <a href="#contact" style={at(1151, 19)} className="flex items-center gap-2.5 text-[14px] font-medium text-ink">
-          <span className="flex h-[35px] w-[35px] items-center justify-center rounded-full border border-black/15 bg-white/75 text-forest">
-            <PhoneIcon className="h-4 w-4" />
-          </span>
-          Contact Us
+        <a
+          href="#contact"
+          style={at(1148, 22, { height: 44 })}
+          className="flex items-center gap-2 rounded-full border border-[#0a2540]/14 bg-white/95 px-5 text-[14px] font-semibold text-[#0e2238] shadow-[0_6px_18px_rgba(8,36,66,0.06)] transition-colors hover:border-[#0a2540]/28 hover:bg-white"
+        >
+          <PhoneIcon className="h-[16px] w-[16px] text-[#0a2540]" />
+          <span>Contact Us</span>
         </a>
         <Link
           to="/rooms"
-          style={at(1298, 15, { width: 153, height: 43 })}
-          className="flex cursor-pointer items-center justify-center gap-3 rounded-full border border-forest text-[14px] font-semibold text-ink transition-colors hover:bg-forest hover:text-white"
+          style={at(1306, 22, { width: 168, height: 44 })}
+          className="flex cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#082442] text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(8,36,66,0.22)] transition-colors hover:bg-[#10345a]"
         >
-          Book Room <ArrowRightIcon className="h-4 w-4" />
+          <span>Book Room</span>
+          <ArrowRightIcon className="h-4 w-4" />
         </Link>
 
-        {/* copy */}
-        <p style={at(101, 134)} className="text-[13px] font-semibold uppercase leading-[18px] tracking-[0.24em] text-[#e2c693]">
-          Boutique Rental Home
-        </p>
-        <h1 style={at(101, 166)} className="whitespace-nowrap font-display text-[64px] font-medium leading-[65px] text-white">
+        {/* Left Hero Copy */}
+        <div style={at(104, 146)} className="flex items-center gap-4">
+          <p className="text-[14.5px] font-semibold uppercase leading-[18px] tracking-[0.18em] text-[#e8c675]">
+            Boutique Rental Home
+          </p>
+          <span aria-hidden="true" className="h-px w-[92px] bg-[#e8c675]/75" />
+        </div>
+
+        <h1
+          style={at(104, 178)}
+          className="whitespace-nowrap font-display text-[72px] font-medium leading-[74px] tracking-[-0.015em] text-white"
+        >
           A Peaceful
           <br />
-          Stay in <span className="text-sage">Comfort</span>
+          Stay in <span className="text-[#f2cf78]">Comfort</span>
         </h1>
-        <p style={at(101, 309, { width: 400 })} className="text-[19px] leading-[27px] text-white/88">
+
+        <p style={at(104, 344, { width: 430 })} className="text-[18.5px] leading-[27px] text-white/86">
           A cozy rental home where thoughtful design meets genuine warm hospitality.
         </p>
 
         {FEATURES.map(({ label, Icon, x }) => (
-          <div key={label} style={at(x, 389)} className="flex items-center gap-3 whitespace-nowrap">
-            <span className="flex h-[46px] w-[46px] items-center justify-center rounded-xl border border-sage/20 bg-[#1a3b57] text-sage">
-              <Icon className="h-[22px] w-[22px]" />
+          <div key={label} style={at(x, 422)} className="flex items-center gap-3 whitespace-nowrap">
+            <span className="flex h-[44px] w-[44px] items-center justify-center rounded-[13px] border border-[#e8c675]/35 bg-[#103050]/88 text-[#f2cf78]">
+              <Icon className="h-[21px] w-[21px]" />
             </span>
-            <span className="text-[14px] font-semibold text-white">{label}</span>
+            <span className="text-[14.5px] font-medium text-white">{label}</span>
           </div>
         ))}
 
-        {/* slider controls */}
+        {/* Right Slider Arrows */}
         {[
-          ['Next slide', 1, ArrowRightIcon, 359, 'bg-[#102c44] text-white'],
-          ['Previous slide', -1, ArrowLeftIcon, 418, 'border border-black/15 bg-white/90 text-ink'],
+          ['Next slide', 1, ArrowRightIcon, 374, 'bg-[#082442] text-white shadow-[0_8px_20px_rgba(4,18,34,0.28)]'],
+          ['Previous slide', -1, ArrowLeftIcon, 432, 'border border-[#0a2540]/12 bg-white/95 text-[#082442] shadow-[0_8px_20px_rgba(4,18,34,0.14)]'],
         ].map(([label, step, Icon, top, look]) => (
           <button
             key={label}
             type="button"
             aria-label={label}
             onClick={() => go(step)}
-            style={at(1422, top, { width: 47, height: 47 })}
-            className={`flex cursor-pointer items-center justify-center rounded-full shadow-sm transition-transform hover:scale-105 ${look}`}
+            style={at(1456, top, { width: 48, height: 48 })}
+            className={`z-30 flex cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105 ${look}`}
           >
             <Icon className="h-5 w-5" />
           </button>
         ))}
 
-        <div style={at(1210, 621)} className="flex items-center gap-[20px] text-[13px] leading-5 text-ink">
+        {/* Full-Width Prominent Floating White Booking Pill */}
+        <div id="hero-booking-anchor" style={at(104, 514, { width: 1090 })} className="z-40">
+          <HeroBookingBar />
+        </div>
+
+        {/* Bottom-left Slide Counter inside the navy wave */}
+        <div style={at(204, 650)} className="z-30 flex items-center gap-4 text-[14px] leading-5 tabular-nums">
           <span>
-            <b>0{active + 1}</b> / 0{SLIDES.length}
+            <b className="font-semibold text-white">0{active + 1}</b>{' '}
+            <span className="text-white/55">/ 0{SLIDES.length}</span>
           </span>
-          <div className="flex gap-[5px]">
+          <div className="flex gap-[6px]">
             {SLIDES.map((src, i) => (
               <button
                 key={src}
                 type="button"
                 aria-label={`Show slide ${i + 1}`}
                 onClick={() => setActive(i)}
-                className={`h-[5px] w-[26px] cursor-pointer rounded-full transition-colors ${i === active ? 'bg-[#cfa868]' : 'bg-black/18'}`}
+                className={`h-[5px] w-[34px] cursor-pointer rounded-full transition-colors ${
+                  i === active ? 'bg-[#e6b64c]' : 'bg-white/26 hover:bg-white/45'
+                }`}
               />
             ))}
           </div>
-        </div>
-
-        <div id="hero-booking-anchor" style={at(86, 477, { width: 678 })} className="z-40">
-          <HeroBookingBar />
         </div>
       </div>
     </div>

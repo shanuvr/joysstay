@@ -4,6 +4,7 @@ import GuestsPopover from './GuestsPopover'
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BedIcon,
   CalendarIcon,
   CloseIcon,
   MenuIcon,
@@ -11,9 +12,9 @@ import {
 } from './Icons'
 import Sprig from './Sprig'
 
-// Positions are pixels on a 390px-wide phone design, scaled to fit.
+// Positions are pixels on a 390px-wide phone canvas, scaled to fit.
 const W = 390
-const H = 448
+const H = 486
 const SLIDES = [
   '/pictures/room1/room1-front.png',
   '/pictures/room2/room2-front.png',
@@ -28,17 +29,34 @@ const MOBILE_NAV_LINKS = [
   { label: 'Gallery', href: '#gallery' },
   { label: 'About', href: '#about' },
 ]
-const PHOTO =
-  'M202,76 L342,64 Q378,62 372,96 L350,238 Q344,268 312,264 L172,242 Q148,238 152,214 L178,100 Q182,78 202,76 Z'
+
+// Full-bleed rounded arch room frame tucked under the navy wave and cream bottom sweep
+const PHOTO_ARCH_MOBILE =
+  'M172,486 L172,140 C172,82 208,66 270,66 L390,62 L390,486 Z'
+
+const NAVY_WAVE_MOBILE =
+  'M0,0 H198 C210,36 226,64 214,114 C196,178 168,236 202,290 C236,342 326,356 390,340 V418 C320,400 246,422 182,448 C118,472 52,462 0,432 Z'
+
+const CREAM_BOTTOM_WAVE_MOBILE =
+  'M0,434 C54,464 118,474 184,448 C246,424 316,404 390,420 V486 H0 Z'
+
+const GOLD_RIBBON_TOP_MOBILE =
+  'M196,0 C208,36 224,64 212,114 C228,64 214,34 202,0 Z'
+
+const GOLD_RIBBON_BOTTOM_MOBILE =
+  'M0,426 C54,458 118,468 184,444 C118,472 52,464 0,434 Z'
+
 const at = (left, top, extra) => ({ position: 'absolute', left, top, ...extra })
 
 function DateField({ label, value, min, onChange }) {
   return (
-    <label className="relative flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 border-r border-black/10 px-2">
-      <CalendarIcon className="h-[14px] w-[14px] shrink-0 text-[#1b3a54]" />
-      <span className="min-w-0 whitespace-nowrap leading-[12.5px]">
-        <b className="block text-[9.5px] font-bold text-[#142330]">{label}</b>
-        <span className="block text-[8.5px] text-[#626f7a]">
+    <label className="relative flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 border-r border-[#0b2139]/12 px-2">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#eef3f8] text-[#0c2a4a]">
+        <CalendarIcon className="h-[13px] w-[13px]" />
+      </span>
+      <span className="min-w-0 whitespace-nowrap leading-[12px]">
+        <span className="block text-[8.5px] font-medium text-[#5a6c7e]">{label}</span>
+        <span className="block text-[9.5px] font-semibold text-[#08223d]">
           {value ? value.split('-').reverse().slice(0, 2).join('/') : 'Select date'}
         </span>
       </span>
@@ -105,21 +123,17 @@ export default function HeroMobile() {
   }
 
   const handleBook = () => {
-    if (!checkIn || !checkOut) {
-      setBookingError('Select check-in & check-out dates')
-      return
-    }
-    if (checkOut <= checkIn) {
+    if (checkIn && checkOut && checkOut <= checkIn) {
       setBookingError('Check-out must be after check-in')
       return
     }
     setBookingError('')
     const params = new URLSearchParams({
-      checkIn,
-      checkOut,
       adults: String(guests.adults),
       children: String(guests.children),
     })
+    if (checkIn) params.set('checkIn', checkIn)
+    if (checkOut) params.set('checkOut', checkOut)
     navigate(`/rooms?${params.toString()}`)
   }
 
@@ -133,55 +147,71 @@ export default function HeroMobile() {
           <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="pointer-events-none absolute inset-0">
             <defs>
               <clipPath id="hero-photo-mobile">
-                <path d={PHOTO} />
+                <path d={PHOTO_ARCH_MOBILE} />
               </clipPath>
-              <linearGradient id="twilight-wave-mobile" x1="0%" y1="0%" x2="90%" y2="100%">
-                <stop offset="0%" stopColor="#173e5e" />
-                <stop offset="55%" stopColor="#102c44" />
-                <stop offset="100%" stopColor="#0a1f32" />
+              <linearGradient id="navy-wave-mobile" x1="0%" y1="0%" x2="88%" y2="100%">
+                <stop offset="0%" stopColor="#0b2b4c" />
+                <stop offset="55%" stopColor="#061e38" />
+                <stop offset="100%" stopColor="#041529" />
+              </linearGradient>
+              <linearGradient id="gold-ribbon-top-m" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f5d98e" />
+                <stop offset="100%" stopColor="#dfb052" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="gold-ribbon-bot-m" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#f2ce78" />
+                <stop offset="100%" stopColor="#e2b453" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <path
-              fill="url(#twilight-wave-mobile)"
-              d="M0,0 H190 C200,40 232,54 214,98 C190,154 142,222 202,272 C262,314 390,290 390,348 V406 C300,442 100,448 0,420 Z"
-            />
-            <path
-              fill="#DDE2EC"
-              d="M225,62 L330,49 Q356,48 362,66 Q390,70 386,100 L362,230 Q356,254 330,254 L250,204 Z"
-            />
+
+            {/* 1. Right-side rounded arch photo */}
             <g clipPath="url(#hero-photo-mobile)">
               {SLIDES.map((src, i) => (
                 <image
                   key={src}
                   href={src}
-                  x="148"
-                  y="62"
-                  width="232"
-                  height="208"
+                  x="172"
+                  y="60"
+                  width="224"
+                  height="390"
                   preserveAspectRatio="xMidYMid slice"
                   style={{ opacity: i === active ? 1 : 0, transition: 'opacity 650ms' }}
                 />
               ))}
             </g>
-            <Sprig x={410} y={8} angle={160} size={0.58} />
+
+            {/* 2. Navy wave & subtle gold ribbon highlights */}
+            <path fill="url(#navy-wave-mobile)" d={NAVY_WAVE_MOBILE} />
+            <path fill="url(#gold-ribbon-top-m)" d={GOLD_RIBBON_TOP_MOBILE} />
+            <path fill="url(#gold-ribbon-bot-m)" d={GOLD_RIBBON_BOTTOM_MOBILE} />
+
+            {/* 3. Seamless cream bottom sweep */}
+            <path fill="#faf6f0" d={CREAM_BOTTOM_WAVE_MOBILE} />
+
+            {/* 4. Soft blurred foliage */}
+            <Sprig x={402} y={4} angle={158} size={0.34} tone="lush" />
+            <Sprig x={-6} y={48} angle={46} size={0.26} tone="lush" />
           </svg>
 
           {/* Hero Copy */}
-          <p style={at(20, 78)} className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#e2c693]">
-            Boutique Rental Home
-          </p>
-          <h1 style={at(20, 98)} className="whitespace-nowrap font-display text-[30px] font-medium leading-[33px] text-white">
+          <div style={at(18, 76)} className="flex items-center gap-2">
+            <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#e8c675]">
+              Boutique Rental Home
+            </p>
+            <span aria-hidden="true" className="h-px w-[24px] bg-[#e8c675]/75" />
+          </div>
+          <h1 style={at(18, 96)} className="whitespace-nowrap font-display text-[32px] font-medium leading-[34px] text-white">
             A Peaceful
             <br />
             Stay in
             <br />
-            <span className="text-sage">Comfort</span>
+            <span className="text-[#f2cf78]">Comfort</span>
           </h1>
-          <p style={at(20, 208, { width: 132 })} className="text-[11px] leading-[16.5px] text-white/88">
+          <p style={at(18, 210, { width: 146 })} className="text-[11px] leading-[16.5px] text-white/86">
             A cozy rental home where thoughtful design meets genuine warm hospitality.
           </p>
 
-          {/* Slider Arrows & Counter */}
+          {/* Slider Arrows */}
           <button
             type="button"
             aria-label="Next slide"
@@ -190,8 +220,8 @@ export default function HeroMobile() {
               e.stopPropagation()
               go(1)
             }}
-            style={at(352, 174, { width: 30, height: 30 })}
-            className="z-30 flex cursor-pointer items-center justify-center rounded-full bg-[#102c44] text-white shadow-sm active:scale-95"
+            style={at(352, 168, { width: 30, height: 30 })}
+            className="z-30 flex cursor-pointer items-center justify-center rounded-full bg-[#082442] text-white shadow-sm active:scale-95"
           >
             <ArrowRightIcon className="h-4 w-4" />
           </button>
@@ -203,31 +233,19 @@ export default function HeroMobile() {
               e.stopPropagation()
               go(-1)
             }}
-            style={at(352, 210, { width: 30, height: 30 })}
-            className="z-30 flex cursor-pointer items-center justify-center rounded-full bg-white text-[#102c44] shadow-sm active:scale-95"
+            style={at(352, 204, { width: 30, height: 30 })}
+            className="z-30 flex cursor-pointer items-center justify-center rounded-full border border-[#0a2540]/10 bg-white text-[#082442] shadow-sm active:scale-95"
           >
             <ArrowLeftIcon className="h-4 w-4" />
           </button>
-          <span style={at(316, 276)} className="pointer-events-none text-[11px] font-semibold text-ink tabular-nums">
-            0{active + 1} / 0{SLIDES.length}
-          </span>
 
-          {/* Twilight-Blue Mobile Booking Bar (crisp gradient hairline border) */}
+          {/* Prominent Floating White Booking Card (no dark outer box) */}
           <div
             id="hero-booking-anchor"
-            style={at(10, 306, { width: 370 })}
-            className="rounded-[23.5px] bg-gradient-to-br from-[#e2c693]/75 via-[#9cc0df]/55 to-white/25 p-[1.5px] shadow-[0_18px_40px_rgba(4,16,28,0.44),0_0_16px_rgba(156,192,223,0.12)]"
+            style={at(12, 286, { width: 366 })}
+            className="z-40 rounded-[24px] border border-[#0a2540]/6 bg-white p-2.5 shadow-[0_20px_48px_rgba(3,18,34,0.3)]"
           >
-            <div className="flex min-h-[104px] flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#1b4366] via-[#14334e] to-[#0e263c] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-sm">
-            <div className="flex items-center justify-between px-1">
-              <span className="font-display text-[13.5px] font-medium leading-none text-white">
-                Book your stay
-              </span>
-              <span className="rounded-full border border-white/18 bg-white/10 px-2 py-0.5 text-[9px] font-medium text-white/85 tabular-nums">
-                From <b className="font-semibold text-white">₹1,615</b>/nt
-              </span>
-            </div>
-            <div className="mt-2 flex h-[46px] items-center rounded-full bg-white py-1 pl-1 pr-1 text-[#0e283e] shadow-[0_10px_22px_rgba(4,14,24,0.26)]">
+            <div className="flex h-[46px] items-center rounded-full bg-[#f8fafc] px-0.5 text-[#08223d]">
               <DateField
                 label="Check In"
                 value={checkIn}
@@ -246,25 +264,49 @@ export default function HeroMobile() {
                 }}
               />
               <GuestsPopover value={guests} onChange={setGuests} compact />
-              <button
-                type="button"
-                onClick={handleBook}
-                className="flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-white/15 bg-gradient-to-r from-[#1f5785] to-[#123857] px-3 py-2.5 text-[9.5px] font-semibold text-white shadow-[0_6px_14px_rgba(20,62,96,0.34)] transition-colors hover:from-[#2669a0] hover:to-[#18486f] active:scale-95"
-              >
-                Book Room
-              </button>
             </div>
-            </div>
+
+            <button
+              type="button"
+              onClick={handleBook}
+              className="mt-2.5 flex h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#f6d686] to-[#e6b64c] text-[13px] font-semibold text-[#08233f] shadow-[0_8px_20px_rgba(230,182,76,0.34)] transition hover:from-[#f8de9c] hover:to-[#ecc15e] active:scale-[0.985]"
+            >
+              <BedIcon className="h-[16px] w-[16px]" />
+              <span>Book Room</span>
+              <ArrowRightIcon className="h-[15px] w-[15px]" />
+            </button>
           </div>
+
           {bookingError && (
             <p
               role="alert"
-              style={at(10, 416, { width: 370 })}
-              className="z-30 rounded-full bg-[#7a271a]/90 px-2 py-1 text-center text-[9px] font-semibold leading-tight text-[#fee4e2]"
+              style={at(12, 408, { width: 366 })}
+              className="z-40 rounded-full bg-[#7a271a]/92 px-3 py-1 text-center text-[9.5px] font-semibold leading-tight text-[#fee4e2] shadow-md"
             >
               {bookingError}
             </p>
           )}
+
+          {/* Slide Counter tucked inside the navy wave bottom arc */}
+          <div style={at(20, 424)} className="z-30 flex items-center gap-2.5 text-[10.5px] tabular-nums">
+            <span>
+              <b className="font-semibold text-white">0{active + 1}</b>{' '}
+              <span className="text-white/55">/ 0{SLIDES.length}</span>
+            </span>
+            <div className="flex gap-[4px]">
+              {SLIDES.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-label={`Show slide ${i + 1}`}
+                  onClick={() => setActive(i)}
+                  className={`h-[3.5px] w-[18px] cursor-pointer rounded-full transition-colors ${
+                    i === active ? 'bg-[#e6b64c]' : 'bg-white/28'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -286,7 +328,7 @@ export default function HeroMobile() {
             <a
               href="#contact"
               aria-label="Contact us"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/95 text-forest shadow-sm backdrop-blur-sm transition hover:bg-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0a2540]/12 bg-white/95 text-[#082442] shadow-sm backdrop-blur-sm transition hover:bg-white"
             >
               <PhoneIcon className="h-4 w-4" />
             </a>
@@ -298,8 +340,8 @@ export default function HeroMobile() {
               onClick={() => setMenu((open) => !open)}
               className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition ${
                 menu
-                  ? 'border-white/60 bg-white text-forest'
-                  : 'border-white/15 bg-[#102c44]/90 text-white'
+                  ? 'border-white/60 bg-white text-[#082442]'
+                  : 'border-white/15 bg-[#082442]/92 text-white'
               }`}
             >
               {menu ? (
@@ -360,7 +402,7 @@ export default function HeroMobile() {
                     }
                     className={`flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-semibold transition-colors ${
                       isActive
-                        ? 'bg-forest text-white'
+                        ? 'bg-[#082442] text-white'
                         : 'text-ink hover:bg-forest/5'
                     }`}
                   >
@@ -377,7 +419,7 @@ export default function HeroMobile() {
               <a
                 href="#contact"
                 onClick={() => setMenu(false)}
-                className="flex items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-5 py-3 text-[13.5px] font-semibold text-forest transition hover:border-forest/40 hover:bg-forest/5"
+                className="flex items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-5 py-3 text-[13.5px] font-semibold text-[#082442] transition hover:border-forest/40 hover:bg-forest/5"
               >
                 <PhoneIcon className="h-4 w-4" />
                 Contact Us
@@ -388,7 +430,7 @@ export default function HeroMobile() {
                   setMenu(false)
                   navigate('/rooms')
                 }}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(14,40,62,0.22)] transition hover:bg-forest-deep active:scale-[0.99]"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#082442] px-5 py-3 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(8,36,66,0.22)] transition hover:bg-[#10345a] active:scale-[0.99]"
               >
                 Book Room
                 <ArrowRightIcon className="h-4 w-4" />

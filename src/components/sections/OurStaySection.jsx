@@ -71,7 +71,7 @@ function RoomCard({ room, saved, onToggleSave }) {
           <div className="flex min-w-0 flex-nowrap items-center gap-2 md:gap-2.5 xl:gap-3">
             <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap md:gap-1">
               <UserIcon className="h-3 w-3 text-forest/75 md:h-3.5 md:w-3.5" />
-              {room.guests}
+              Max {room.guests}
             </span>
             <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap md:gap-1">
               <BedIcon className="h-3 w-3 text-forest/75 md:h-3.5 md:w-3.5" />

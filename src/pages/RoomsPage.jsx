@@ -70,7 +70,10 @@ function initialGuests(searchParams) {
 }
 
 const PRICE_MIN = 1500
-const PRICE_MAX = 2200
+const PRICE_MAX = Math.max(
+  3000,
+  Math.ceil(Math.max(...ROOMS.map((room) => room.price)) / 500) * 500,
+)
 
 function FiltersPanel({
   bedFilter,
@@ -91,40 +94,40 @@ function FiltersPanel({
       : `Up to ${formatINR(maxPrice)}`
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-[#0e283e]/10 bg-white shadow-[0_14px_36px_rgba(14,40,62,0.07)]">
+    <div className="overflow-hidden rounded-[20px] border border-[#0e283e]/10 bg-white shadow-[0_12px_30px_rgba(14,40,62,0.06)]">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#0e283e]/8 bg-gradient-to-r from-[#f7f3ec] to-white px-4 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#102c44] text-[#e8ce9c] shadow-sm">
-            <SlidersHorizontal className="h-4 w-4" />
+      <div className="flex items-center justify-between gap-2 border-b border-[#0e283e]/8 bg-gradient-to-r from-[#f7f3ec] to-white px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#102c44] text-[#e8ce9c] shadow-sm">
+            <SlidersHorizontal className="h-3.5 w-3.5" />
           </span>
           <div>
-            <p className="text-[13px] font-bold leading-tight text-ink">Filters</p>
-            <p className="text-[10px] text-ink-muted">Refine your stay</p>
+            <p className="text-[12.5px] font-bold leading-tight text-ink">Filters</p>
+            <p className="text-[9.5px] text-ink-muted">Refine your stay</p>
           </div>
         </div>
         {hasFilters && (
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#1a4468]/20 bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#1a4468] transition-colors hover:border-[#1a4468]/45 hover:bg-[#edf3fa]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#1a4468]/20 bg-white px-2 py-0.5 text-[10px] font-semibold text-[#1a4468] transition-colors hover:border-[#1a4468]/45 hover:bg-[#edf3fa]"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-2.5 w-2.5" />
             Reset
           </button>
         )}
       </div>
 
-      <div className="p-4">
+      <div className="p-3.5">
         {/* Bed Type */}
         <div>
           <div className="flex items-center justify-between">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">
               Bed Type
             </p>
             <BedDouble className="h-3.5 w-3.5 text-[#1a4468]/70" />
           </div>
-          <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
             {['All', 'King', 'Queen'].map((type) => {
               const active = bedFilter === type
               return (
@@ -132,7 +135,7 @@ function FiltersPanel({
                   key={type}
                   type="button"
                   onClick={() => onBedChange(type)}
-                  className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-1.5 py-2 text-[11px] font-semibold transition-all active:scale-[0.98] ${
+                  className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[10.5px] font-semibold transition-all active:scale-[0.98] ${
                     active
                       ? 'bg-[#102c44] text-white shadow-[0_6px_14px_rgba(16,44,68,0.22)]'
                       : 'border border-[#0e283e]/10 bg-[#fbfaf7] text-ink-muted hover:border-[#0e283e]/25 hover:text-ink'
@@ -142,7 +145,7 @@ function FiltersPanel({
                     {type === 'All' ? 'All Beds' : type}
                   </span>
                   <span
-                    className={`text-[9px] font-medium ${
+                    className={`text-[8.5px] font-medium ${
                       active ? 'text-white/65' : 'text-ink-muted/70'
                     }`}
                   >
@@ -155,16 +158,16 @@ function FiltersPanel({
         </div>
 
         {/* Price slider */}
-        <div className="mt-5 border-t border-[#0e283e]/8 pt-4">
+        <div className="mt-3.5 border-t border-[#0e283e]/8 pt-3">
           <div className="flex items-center justify-between">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">
               Price per Night
             </p>
-            <span className="rounded-full bg-[#edf3fa] px-2 py-0.5 text-[10.5px] font-bold text-[#1a4468] tabular-nums">
+            <span className="rounded-full bg-[#edf3fa] px-2 py-0.5 text-[10px] font-bold text-[#1a4468] tabular-nums">
               {priceLabel}
             </span>
           </div>
-          <div className="mt-4 px-0.5">
+          <div className="mt-2.5 px-0.5">
             <input
               type="range"
               min={PRICE_MIN}
@@ -182,7 +185,7 @@ function FiltersPanel({
                 }%, rgba(14,40,62,0.12) 100%)`,
               }}
             />
-            <div className="mt-2 flex items-center justify-between text-[9.5px] font-medium text-ink-muted/80">
+            <div className="mt-1.5 flex items-center justify-between text-[9.5px] font-medium text-ink-muted/80">
               <span>{formatINR(PRICE_MIN)}</span>
               <span>{formatINR(PRICE_MAX)}+</span>
             </div>
@@ -223,25 +226,25 @@ const ORDERED_COMMON_AMENITIES = [
 
 function CommonFeaturesCard() {
   return (
-    <div className="rounded-[22px] border border-[#0e283e]/10 bg-white p-4 shadow-[0_14px_36px_rgba(14,40,62,0.07)]">
+    <div className="rounded-[20px] border border-[#0e283e]/10 bg-white p-3.5 shadow-[0_12px_30px_rgba(14,40,62,0.06)]">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f7f3ec] text-[#a8843f]">
-          <Sparkles className="h-4 w-4" />
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f7f3ec] text-[#a8843f]">
+          <Sparkles className="h-3.5 w-3.5" />
         </span>
         <div>
-          <p className="text-[12.5px] font-bold leading-tight text-ink">
+          <p className="text-[13.5px] font-bold leading-tight text-ink">
             Included in every room
           </p>
-          <p className="text-[10px] text-ink-muted">Common amenities</p>
+          <p className="text-[11px] text-ink-muted">Common amenities</p>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-1.5">
+      <div className="mt-2.5 grid grid-cols-2 gap-1.5">
         {ORDERED_COMMON_AMENITIES.map((item) => {
           const Icon = getAmenityIcon(item)
           return (
             <span
               key={item}
-              className="flex items-center gap-1.5 rounded-lg bg-[#fbfaf7] px-2 py-1.5 text-[10px] font-medium leading-tight text-ink/80"
+              className="flex items-center gap-1.5 rounded-lg bg-[#fbfaf7] px-2 py-1.5 text-[11.5px] font-medium leading-tight text-ink/85"
             >
               <Icon className="h-3.5 w-3.5 shrink-0 text-[#1a4468]" strokeWidth={1.8} />
               <span className="truncate">
@@ -387,14 +390,10 @@ function RoomListing({ room, guests, nights, onBook }) {
             </div>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] sm:mt-1.5 sm:text-[11px]">
-              <span className="inline-flex items-center gap-1 font-semibold text-[#1a4468]">
-                <MapPin className="h-3 w-3 shrink-0" />
-                <span className="sm:hidden">Patturaikkal</span>
-                <span className="hidden sm:inline">Patturaikkal, Thrissur</span>
-              </span>
-              <span className="text-ink-muted/50">·</span>
-              <span className="truncate text-ink-muted">
-                {[room.guests, room.size].filter(Boolean).join(' · ')}
+              <span className="truncate font-medium text-ink-muted">
+                {[room.guests ? `Max ${room.guests}` : null, room.size]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
               {room.view && (
                 <>
@@ -569,7 +568,7 @@ export default function RoomsPage() {
     if (bedFilter !== 'All' && !room.bed.toLowerCase().includes(bedFilter.toLowerCase())) {
       return false
     }
-    if (room.price > maxPrice) return false
+    if (maxPrice < PRICE_MAX && room.price > maxPrice) return false
     return true
   })
 
@@ -818,8 +817,8 @@ export default function RoomsPage() {
 
             {/* 2-Column Layout: Sticky Left Filter Sidebar + Narrower Room Cards */}
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_1fr] xl:grid-cols-[276px_1fr] xl:gap-7">
-              {/* Left Sidebar (sticky on desktop) */}
-              <aside className="no-scrollbar hidden space-y-4 lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto lg:pr-0.5">
+              {/* Left Sidebar (sticky on desktop, sized cleanly to fit without separate scroll) */}
+              <aside className="hidden space-y-3 lg:sticky lg:top-[76px] lg:block">
                 <FiltersPanel
                   bedFilter={bedFilter}
                   onBedChange={setBedFilter}
@@ -832,30 +831,30 @@ export default function RoomsPage() {
                 <CommonFeaturesCard />
 
                 {/* Compact Property Highlights Card */}
-                <div className="rounded-[20px] border border-[#0e283e]/10 bg-gradient-to-br from-[#173e5e] to-[#0e283e] p-5 text-white shadow-[0_12px_28px_rgba(10,31,50,0.16)]">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e8ce9c]">
+                <div className="rounded-[20px] border border-[#0e283e]/10 bg-gradient-to-br from-[#173e5e] to-[#0e283e] p-3.5 text-white shadow-[0_12px_28px_rgba(10,31,50,0.16)]">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#e8ce9c]">
                     Why JoysStay
                   </p>
-                  <p className="mt-1.5 font-display text-[19px] font-medium leading-snug">
+                  <p className="mt-1 font-display text-[16.5px] font-medium leading-snug">
                     Patturaikkal, Thrissur
                   </p>
-                  <ul className="mt-3.5 space-y-2 text-[12px] text-white/85">
+                  <ul className="mt-2.5 space-y-1.5 text-[11px] text-white/85">
                     <li className="flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#e8ce9c]" />
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#e8ce9c]" />
                       <span>Pay at check-in · No card needed</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 shrink-0 text-[#e8ce9c]" />
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#e8ce9c]" />
                       <span>Check-in 2 PM · Check-out 11 AM</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-[#e8ce9c]" />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#e8ce9c]" />
                       <span>Near Poonkunnam Station</span>
                     </li>
                   </ul>
                   <a
                     href="tel:+918078882254"
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e8ce9c] px-4 py-2 text-[12px] font-semibold text-[#0e283e] transition-colors hover:bg-[#f2deb6]"
+                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e8ce9c] px-4 py-1.5 text-[11.5px] font-semibold text-[#0e283e] transition-colors hover:bg-[#f2deb6]"
                   >
                     <Phone className="h-3.5 w-3.5" />
                     <span>+91 80788 82254</span>
