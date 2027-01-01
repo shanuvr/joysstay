@@ -26,7 +26,7 @@ const MOBILE_NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'Rooms', href: '/rooms' },
   { label: 'Amenities', href: '#amenities' },
-  { label: 'Gallery', href: '#gallery' },
+  { label: 'Find My Booking', href: '/find-booking' },
   { label: 'About', href: '#about' },
 ]
 

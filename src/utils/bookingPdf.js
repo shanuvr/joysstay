@@ -10,17 +10,16 @@ const PDF_W = 595
 const PDF_H = 842
 
 const C = {
-  navy: '#0e283e',
-  navyLight: '#173e5e',
+  navy: '#102a43',
+  ink: '#1f2a35',
+  muted: '#6b7280',
+  soft: '#8a94a0',
+  line: '#e6e2d9',
+  cream: '#faf8f4',
   gold: '#a8843f',
-  goldSoft: '#e8ce9c',
-  cream: '#f7f4ee',
-  white: '#ffffff',
-  ink: '#142330',
-  muted: '#66717c',
-  line: '#e5e0d6',
   green: '#177245',
-  greenSoft: '#e4f3e8',
+  greenSoft: '#e8f4ec',
+  white: '#ffffff',
 }
 
 function loadImage(src) {
@@ -110,35 +109,21 @@ function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, options = {}) {
   return y + lines.length * lineHeight
 }
 
-function drawLabelValue(ctx, label, value, x, y, valueX, maxWidth) {
+function drawRule(ctx, y, x, width) {
   ctx.save()
-  ctx.font = '600 12px Arial'
-  ctx.fillStyle = C.muted
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-  ctx.fillText(label, x, y)
-  ctx.font = '600 14px Arial'
-  ctx.fillStyle = C.ink
-  ctx.textAlign = 'right'
-  const lines = wrapLines(ctx, value, maxWidth)
-  lines.slice(0, 2).forEach((line, index) => {
-    ctx.fillText(line, valueX, y + index * 18)
-  })
+  ctx.strokeStyle = C.line
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + width, y)
+  ctx.stroke()
   ctx.restore()
-  return y + Math.max(1, Math.min(lines.length, 2)) * 18
 }
 
-function drawBullet(ctx, text, x, y, maxWidth, lineHeight = 25) {
-  ctx.save()
-  ctx.fillStyle = C.goldSoft
-  ctx.beginPath()
-  ctx.arc(x + 4, y - 4, 4, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-  return drawWrapped(ctx, text, x + 20, y, maxWidth - 20, lineHeight, {
-    font: '400 13px Arial',
-    color: C.muted,
-  })
+function formatPhone(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return '—'
+  return raw.startsWith('+') ? raw : `+91 ${raw}`
 }
 
 async function renderBookingCanvas(booking) {
@@ -149,327 +134,303 @@ async function renderBookingCanvas(booking) {
 
   const [logo, roomImage] = await Promise.all([
     loadImage('/pictures/joysstay-logo-blue.png'),
-    loadImage(booking.stay.room?.image),
+    loadImage(booking.stay?.room?.image),
   ])
 
   const guest = booking.guest || {}
-  const stay = booking.stay
-  const room = stay.room
-  const pricing = booking.pricing
+  const stay = booking.stay || {}
+  const room = stay.room || {}
+  const pricing = booking.pricing || {}
+  const nights = Number(stay.nights) || 0
   const payAtCheckIn = booking.payment === 'Pay at check-in'
-  const fullName = `${guest.firstName || ''} ${guest.lastName || ''}`.trim()
+  const fullName =
+    [guest.firstName, guest.lastName].filter(Boolean).join(' ').trim() ||
+    'Guest'
+  const margin = 88
+  const contentW = PAGE_W - margin * 2
+  const right = PAGE_W - margin
 
-  // Page background
-  ctx.fillStyle = C.cream
+  // Page
+  ctx.fillStyle = C.white
   ctx.fillRect(0, 0, PAGE_W, PAGE_H)
 
-  // Header band
-  const headerGradient = ctx.createLinearGradient(0, 0, PAGE_W, 190)
-  headerGradient.addColorStop(0, C.navyLight)
-  headerGradient.addColorStop(0.55, C.navy)
-  headerGradient.addColorStop(1, '#0a1f32')
-  ctx.fillStyle = headerGradient
-  ctx.fillRect(0, 0, PAGE_W, 190)
-
-  ctx.save()
-  ctx.globalAlpha = 0.12
-  ctx.fillStyle = C.goldSoft
-  ctx.beginPath()
-  ctx.arc(1110, 20, 150, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.arc(60, 180, 110, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-
-  // Logo card
-  fillRoundRect(ctx, 64, 52, 232, 86, 18, C.white)
+  // Header
   if (logo) {
-    const maxW = 184
-    const maxH = 52
+    const maxW = 190
+    const maxH = 46
     const ratio = Math.min(maxW / logo.width, maxH / logo.height)
     const dw = logo.width * ratio
     const dh = logo.height * ratio
-    ctx.drawImage(
-      logo,
-      64 + (232 - dw) / 2,
-      52 + (86 - dh) / 2,
-      dw,
-      dh,
-    )
+    ctx.drawImage(logo, margin, 68 + (46 - dh) / 2, dw, dh)
   } else {
+    ctx.textAlign = 'left'
     ctx.fillStyle = C.navy
-    ctx.font = '700 26px Georgia'
-    ctx.textAlign = 'center'
-    ctx.fillText('JoysStay', 180, 105)
+    ctx.font = '700 27px Georgia'
+    ctx.fillText('JoysStay', margin, 102)
   }
 
   ctx.textAlign = 'right'
-  ctx.fillStyle = C.goldSoft
-  ctx.font = '700 14px Arial'
-  ctx.fillText('BOOKING CONFIRMATION', 1176, 76)
-  ctx.fillStyle = 'rgba(255,255,255,0.6)'
-  ctx.font = '600 11px Arial'
-  ctx.fillText('CONFIRMATION ID', 1176, 106)
-  ctx.fillStyle = C.white
-  ctx.font = '700 21px "Courier New", monospace'
-  ctx.fillText(booking.id, 1176, 136)
-
-  // Main card
-  ctx.save()
-  ctx.shadowColor = 'rgba(14,40,62,0.1)'
-  ctx.shadowBlur = 34
-  ctx.shadowOffsetY = 10
-  fillRoundRect(ctx, 64, 226, 1112, 1400, 28, C.white)
-  ctx.restore()
-
-  // Success mark
-  ctx.save()
-  ctx.fillStyle = '#f7f3ec'
-  ctx.beginPath()
-  ctx.arc(620, 312, 43, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.strokeStyle = C.goldSoft
-  ctx.lineWidth = 3
-  ctx.stroke()
-  ctx.strokeStyle = C.navy
-  ctx.lineWidth = 6
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.beginPath()
-  ctx.moveTo(600, 313)
-  ctx.lineTo(614, 327)
-  ctx.lineTo(641, 297)
-  ctx.stroke()
-  ctx.restore()
-
-  ctx.textAlign = 'center'
-  ctx.fillStyle = C.gold
-  ctx.font = '700 13px Arial'
-  ctx.fillText('BOOKING CONFIRMED', 620, 396)
-  ctx.fillStyle = C.navy
-  ctx.font = '700 35px Georgia'
-  ctx.fillText(
-    `We can't wait to host you, ${guest.firstName || 'Guest'}!`,
-    620,
-    446,
-  )
-  drawWrapped(
-    ctx,
-    'Your stay at JoysStay is reserved. Keep your confirmation ID handy and present it at check-in.',
-    620,
-    482,
-    760,
-    23,
-    { font: '400 14.5px Arial', color: C.muted, align: 'center', maxLines: 2 },
-  )
-
-  // Confirmation ID box
-  fillRoundRect(ctx, 100, 544, 1040, 76, 16, '#f4f8f6')
-  strokeRoundRect(ctx, 100, 544, 1040, 76, 16, '#e1e8e3')
-  ctx.textAlign = 'left'
   ctx.fillStyle = C.muted
-  ctx.font = '700 10.5px Arial'
-  ctx.fillText('CONFIRMATION ID', 128, 575)
-  ctx.fillStyle = C.ink
-  ctx.font = '700 21px "Courier New", monospace'
-  ctx.fillText(booking.id, 128, 602)
+  ctx.font = '700 10px Arial'
+  ctx.fillText('BOOKING CONFIRMATION', right, 76)
+  ctx.fillStyle = C.soft
+  ctx.font = '600 9px Arial'
+  ctx.fillText('CONFIRMATION ID', right, 102)
+  ctx.fillStyle = C.navy
+  ctx.font = '700 17px "Courier New", monospace'
+  ctx.fillText(booking.id || '—', right, 126)
 
-  fillRoundRect(ctx, 966, 566, 150, 32, 16, C.greenSoft)
+  drawRule(ctx, 160, margin, contentW)
+
+  // Greeting
+  ctx.save()
   ctx.fillStyle = C.green
-  ctx.font = '700 11px Arial'
-  ctx.textAlign = 'center'
-  ctx.fillText('CONFIRMED', 1041, 587)
-
-  // Guest card
-  fillRoundRect(ctx, 100, 648, 500, 238, 18, C.white)
-  strokeRoundRect(ctx, 100, 648, 500, 238, 18, C.line)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = C.muted
-  ctx.font = '700 10.5px Arial'
-  ctx.fillText('LEAD GUEST', 128, 684)
-  ctx.fillStyle = C.navy
-  ctx.font = '700 23px Georgia'
-  const guestNameEnd = drawWrapped(ctx, fullName || 'Guest', 128, 722, 440, 28, {
-    font: '700 23px Georgia',
-    color: C.navy,
-    maxLines: 1,
-  })
-  let guestY = Math.max(756, guestNameEnd + 2)
-  ctx.font = '400 13.5px Arial'
-  ctx.fillStyle = C.ink
-  ctx.fillText(`+91 ${booking.mobile || ''}`, 128, guestY)
-  guestY += 28
-  const emailEnd = drawWrapped(ctx, guest.email || '—', 128, guestY, 440, 20, {
-    font: '400 13.5px Arial',
-    color: C.ink,
-    maxLines: 2,
-  })
-  guestY = Math.max(guestY + 28, emailEnd)
-  ctx.font = '400 13.5px Arial'
-  ctx.fillStyle = C.ink
-  ctx.fillText(`Country/region: ${guest.country || '—'}`, 128, guestY)
-
-  // Stay card
-  fillRoundRect(ctx, 636, 648, 504, 238, 18, C.white)
-  strokeRoundRect(ctx, 636, 648, 504, 238, 18, C.line)
-  ctx.fillStyle = C.muted
-  ctx.font = '700 10.5px Arial'
-  ctx.fillText('STAY DETAILS', 664, 684)
-
-  const hasRoomImage = drawCoverImage(ctx, roomImage, 664, 700, 108, 84, 12)
-  const roomTextX = hasRoomImage ? 790 : 664
-  const roomTextW = hasRoomImage ? 320 : 440
-  const roomTitleEnd = drawWrapped(ctx, room?.name || 'Room', roomTextX, 726, roomTextW, 22, {
-    font: '700 17px Georgia',
-    color: C.navy,
-    maxLines: 2,
-  })
-  ctx.fillStyle = C.muted
-  ctx.font = '400 12px Arial'
-  ctx.fillText(room?.bed || '', roomTextX, Math.max(750, roomTitleEnd + 2))
-
-  ctx.strokeStyle = C.line
-  ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(664, 804)
-  ctx.lineTo(1112, 804)
-  ctx.stroke()
+  ctx.arc(margin + 4, 190, 4, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+  ctx.textAlign = 'left'
+  ctx.fillStyle = C.green
+  ctx.font = '700 10px Arial'
+  ctx.fillText('BOOKING CONFIRMED', margin + 16, 193.5)
 
-  const col1X = 664
-  const col2X = 896
-  const infoRow = (label, value, x, y) => {
+  let y = 244
+  const greeting = `Your stay is confirmed${guest.firstName ? `, ${guest.firstName}` : ''}.`
+  const greetEnd = drawWrapped(ctx, greeting, margin, y, contentW, 44, {
+    font: '700 37px Georgia',
+    color: C.navy,
+    maxLines: 2,
+  })
+  const introEnd = drawWrapped(
+    ctx,
+    'Thank you for booking with JoysStay. Keep this confirmation handy and present it at check-in.',
+    margin,
+    greetEnd + 10,
+    780,
+    22,
+    { font: '400 13.5px Arial', color: C.muted, maxLines: 2 },
+  )
+
+  // Confirmation strip
+  const stripY = introEnd + 20
+  const stripH = 68
+  fillRoundRect(ctx, margin, stripY, contentW, stripH, 12, C.cream)
+  strokeRoundRect(ctx, margin, stripY, contentW, stripH, 12, '#ebe6dc')
+  ctx.textAlign = 'left'
+  ctx.fillStyle = C.soft
+  ctx.font = '600 9px Arial'
+  ctx.fillText('CONFIRMATION ID', margin + 24, stripY + 26)
+  ctx.fillStyle = C.ink
+  ctx.font = '700 18px "Courier New", monospace'
+  ctx.fillText(booking.id || '—', margin + 24, stripY + 51)
+
+  fillRoundRect(ctx, right - 24 - 112, stripY + 20, 112, 28, 14, C.greenSoft)
+  ctx.textAlign = 'center'
+  ctx.fillStyle = C.green
+  ctx.font = '700 9.5px Arial'
+  ctx.fillText('CONFIRMED', right - 24 - 56, stripY + 38)
+
+  // Room
+  y = stripY + stripH + 42
+  ctx.textAlign = 'left'
+  const hasImage = Boolean(roomImage)
+  const imgW = 236
+  const imgH = 158
+  if (hasImage) {
+    drawCoverImage(ctx, roomImage, margin, y, imgW, imgH, 12)
+  }
+  const roomX = hasImage ? margin + imgW + 36 : margin
+  const roomW = right - roomX
+
+  ctx.fillStyle = C.soft
+  ctx.font = '700 9px Arial'
+  ctx.fillText('YOUR ROOM', roomX, y + 14)
+
+  const nameEnd = drawWrapped(ctx, room.name || 'Room', roomX, y + 48, roomW, 31, {
+    font: '700 26px Georgia',
+    color: C.navy,
+    maxLines: 2,
+  })
+  let roomY = nameEnd + 4
+  const roomMeta = [room.bed, room.size, room.view].filter(Boolean).join('  ·  ')
+  if (roomMeta) {
+    const metaEnd = drawWrapped(ctx, roomMeta, roomX, roomY, roomW, 20, {
+      font: '500 12.5px Arial',
+      color: C.muted,
+      maxLines: 2,
+    })
+    roomY = metaEnd + 2
+  }
+  if (room.tagline) {
+    roomY = drawWrapped(ctx, room.tagline, roomX, roomY, roomW, 20, {
+      font: 'italic 400 12.5px Georgia',
+      color: C.gold,
+      maxLines: 2,
+    })
+  }
+  const roomBottom = Math.max(hasImage ? y + imgH : 0, roomY)
+  y = roomBottom + 42
+
+  // Stay grid
+  drawRule(ctx, y - 22, margin, contentW)
+  const columns = [
+    { label: 'CHECK-IN', value: formatLongDate(stay.checkIn), sub: 'From 2:00 PM' },
+    { label: 'CHECK-OUT', value: formatLongDate(stay.checkOut), sub: 'Until 11:00 AM' },
+    {
+      label: 'GUESTS',
+      value: formatGuestBreakdown(stay.guests || { adults: 1, children: 0 }),
+      sub: fullName,
+    },
+    {
+      label: 'NIGHTS',
+      value: `${nights} ${nights === 1 ? 'night' : 'nights'}`,
+      sub: room.price ? `${formatINR(room.price)} / night` : '',
+    },
+  ]
+  const colW = contentW / 4
+  columns.forEach((column, index) => {
+    const x = margin + index * colW
+    ctx.textAlign = 'left'
+    ctx.fillStyle = C.soft
+    ctx.font = '700 9px Arial'
+    ctx.fillText(column.label, x, y + 4)
+    ctx.fillStyle = C.ink
+    ctx.font = '600 13.5px Arial'
+    ctx.fillText(column.value || '—', x, y + 32)
+    if (column.sub) {
+      ctx.fillStyle = C.muted
+      ctx.font = '400 11px Arial'
+      ctx.fillText(column.sub, x, y + 53)
+    }
+  })
+  y += 86
+
+  drawRule(ctx, y, margin, contentW)
+  y += 40
+
+  // Guest details & payment columns
+  const leftX = margin
+  const leftW = 440
+  const payX = 650
+  const payW = right - payX
+
+  ctx.textAlign = 'left'
+  ctx.fillStyle = C.soft
+  ctx.font = '700 9px Arial'
+  ctx.fillText('GUEST DETAILS', leftX, y)
+
+  const guestRows = [
+    ['Lead guest', fullName],
+    ['Mobile', formatPhone(booking.mobile)],
+    ['Email', guest.email || '—'],
+    ['Country / region', guest.country || '—'],
+  ]
+  let guestY = y + 30
+  guestRows.forEach(([label, value]) => {
+    ctx.textAlign = 'left'
     ctx.fillStyle = C.muted
-    ctx.font = '700 9.5px Arial'
-    ctx.fillText(label.toUpperCase(), x, y)
+    ctx.font = '400 11px Arial'
+    ctx.fillText(label, leftX, guestY)
+    const valueEnd = drawWrapped(ctx, value, leftX + 118, guestY, leftW - 118, 18, {
+      font: '600 12.5px Arial',
+      color: C.ink,
+      maxLines: 2,
+    })
+    guestY = Math.max(guestY + 30, valueEnd + 10)
+  })
+
+  ctx.textAlign = 'left'
+  ctx.fillStyle = C.soft
+  ctx.font = '700 9px Arial'
+  ctx.fillText('PAYMENT SUMMARY', payX, y)
+
+  let payY = y + 30
+  const paymentRows = [
+    [
+      `Room charges (${nights} × ${formatINR(room.price || 0)})`,
+      formatINR(pricing.roomTotal || 0),
+    ],
+    ['Taxes & fees (12% GST)', formatINR(pricing.taxes || 0)],
+    ['Payment method', booking.payment || 'Pay at check-in'],
+  ]
+  paymentRows.forEach(([label, value]) => {
+    ctx.textAlign = 'left'
+    ctx.fillStyle = C.muted
+    ctx.font = '400 11.5px Arial'
+    ctx.fillText(label, payX, payY)
+    ctx.textAlign = 'right'
     ctx.fillStyle = C.ink
     ctx.font = '600 12.5px Arial'
-    ctx.fillText(value, x, y + 21)
-  }
-  infoRow('Check-in', formatLongDate(stay.checkIn), col1X, 836)
-  infoRow('Check-out', formatLongDate(stay.checkOut), col2X, 836)
-  infoRow('Nights', `${stay.nights} ${stay.nights === 1 ? 'night' : 'nights'}`, col1X, 884)
-  infoRow('Guests', formatGuestBreakdown(stay.guests), col2X, 884)
+    ctx.fillText(value, right, payY)
+    payY += 32
+  })
 
-  // Payment card
-  fillRoundRect(ctx, 100, 912, 1040, 190, 18, C.white)
-  strokeRoundRect(ctx, 100, 912, 1040, 190, 18, C.line)
+  drawRule(ctx, payY - 8, payX, payW)
+  payY += 20
   ctx.textAlign = 'left'
-  ctx.fillStyle = C.muted
-  ctx.font = '700 10.5px Arial'
-  ctx.fillText('PAYMENT SUMMARY', 128, 948)
-
-  let payY = 990
-  payY = drawLabelValue(
-    ctx,
-    'Room charges',
-    `${formatINR(room?.price || 0)} × ${stay.nights} ${stay.nights === 1 ? 'night' : 'nights'}`,
-    128,
-    payY,
-    748,
-    300,
-  )
-  payY += 8
-  payY = drawLabelValue(
-    ctx,
-    'Taxes & fees (12% GST)',
-    formatINR(pricing.taxes),
-    128,
-    payY,
-    748,
-    200,
-  )
-  payY += 8
-  drawLabelValue(
-    ctx,
-    'Payment method',
-    booking.payment || 'Pay at check-in',
-    128,
-    payY,
-    748,
-    300,
-  )
-
-  // Total highlight box
-  const totalGradient = ctx.createLinearGradient(780, 958, 1112, 1080)
-  totalGradient.addColorStop(0, '#edf3fa')
-  totalGradient.addColorStop(1, '#f7f3ec')
-  fillRoundRect(ctx, 780, 958, 332, 120, 16, totalGradient)
-  strokeRoundRect(ctx, 780, 958, 332, 120, 16, 'rgba(26,68,104,0.14)')
-  ctx.textAlign = 'right'
-  ctx.fillStyle = C.gold
-  ctx.font = '700 10px Arial'
-  ctx.fillText(
-    payAtCheckIn ? 'TOTAL PAYABLE AT CHECK-IN' : 'TOTAL PAID',
-    1088,
-    990,
-  )
   ctx.fillStyle = C.navy
-  ctx.font = '700 32px Georgia'
-  ctx.fillText(formatINR(pricing.total), 1088, 1034)
+  ctx.font = '700 12.5px Arial'
+  ctx.fillText(payAtCheckIn ? 'Total payable at check-in' : 'Total paid', payX, payY + 8)
+  ctx.textAlign = 'right'
+  ctx.fillStyle = C.navy
+  ctx.font = '700 30px Georgia'
+  ctx.fillText(formatINR(pricing.total || 0), right, payY + 10)
   ctx.fillStyle = C.muted
   ctx.font = '400 10px Arial'
-  ctx.fillText('Includes 12% GST', 1088, 1058)
+  ctx.fillText('Includes 12% GST', right, payY + 32)
+  const payBottom = payY + 40
 
-  // Important info card
-  fillRoundRect(ctx, 100, 1128, 1040, 210, 18, C.white)
-  strokeRoundRect(ctx, 100, 1128, 1040, 210, 18, C.line)
+  y = Math.max(guestY, payBottom) + 26
+
+  drawRule(ctx, y, margin, contentW)
+  y += 36
+
+  // Important info
   ctx.textAlign = 'left'
-  ctx.fillStyle = C.muted
-  ctx.font = '700 10.5px Arial'
-  ctx.fillText('IMPORTANT INFORMATION', 128, 1164)
+  ctx.fillStyle = C.soft
+  ctx.font = '700 9px Arial'
+  ctx.fillText('IMPORTANT INFORMATION', margin, y)
+  y += 28
 
-  let infoY = 1196
-  infoY = drawBullet(
-    ctx,
+  const notes = [
     'Check-in from 2:00 PM · Check-out until 11:00 AM.',
-    128,
-    infoY,
-    960,
-  )
-  infoY = drawBullet(
-    ctx,
     'Please present this confirmation and a valid government-issued photo ID at check-in.',
-    128,
-    infoY + 2,
-    960,
-  )
-  infoY = drawBullet(
-    ctx,
     'Free Wi-Fi, air conditioning and parking are included with every room.',
-    128,
-    infoY + 2,
-    960,
-  )
-  drawBullet(
-    ctx,
     'For assistance with this booking, call +91 98765 43210 or email hello@joysstay.com.',
-    128,
-    infoY + 2,
-    960,
-  )
+  ]
+  notes.forEach((note) => {
+    ctx.save()
+    ctx.fillStyle = C.gold
+    ctx.beginPath()
+    ctx.arc(margin + 3, y - 4, 2.2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.restore()
+    const end = drawWrapped(ctx, note, margin + 18, y, contentW - 18, 20, {
+      font: '400 11.5px Arial',
+      color: C.muted,
+      maxLines: 2,
+    })
+    y = end + 8
+  })
 
-  // Footer inside card
-  ctx.strokeStyle = C.line
-  ctx.beginPath()
-  ctx.moveTo(100, 1480)
-  ctx.lineTo(1140, 1480)
-  ctx.stroke()
-
-  ctx.textAlign = 'center'
+  // Footer
+  const footerY = PAGE_H - 166
+  drawRule(ctx, footerY, margin, contentW)
+  ctx.textAlign = 'left'
   ctx.fillStyle = C.navy
-  ctx.font = '700 20px Georgia'
-  ctx.fillText('Thank you for choosing JoysStay.', 620, 1532)
+  ctx.font = '700 17px Georgia'
+  ctx.fillText('JoysStay', margin, footerY + 38)
   ctx.fillStyle = C.muted
-  ctx.font = '400 12px Arial'
-  ctx.fillText(
-    'Patturaikkal, Thrissur, Kerala, India · +91 98765 43210 · hello@joysstay.com',
-    620,
-    1562,
-  )
+  ctx.font = '400 10.5px Arial'
+  ctx.fillText('Patturaikkal, Thrissur, Kerala, India', margin, footerY + 62)
+
+  ctx.textAlign = 'right'
+  ctx.fillStyle = C.muted
+  ctx.font = '400 10.5px Arial'
+  ctx.fillText('+91 98765 43210  ·  hello@joysstay.com', right, footerY + 38)
   ctx.fillStyle = C.gold
-  ctx.font = '600 10px Arial'
-  ctx.fillText('COMFORT STAY ALWAYS', 620, 1590)
+  ctx.font = '600 9px Arial'
+  ctx.fillText('COMFORT STAY ALWAYS', right, footerY + 62)
 
   return canvas
 }
@@ -550,7 +511,7 @@ function buildPdfFromJpeg(jpegBytes, width, height) {
 
 export async function downloadBookingPdf(booking) {
   const canvas = await renderBookingCanvas(booking)
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.93)
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.95)
   const jpegBytes = dataUrlToBytes(dataUrl)
   const pdfBlob = buildPdfFromJpeg(jpegBytes, PAGE_W, PAGE_H)
 

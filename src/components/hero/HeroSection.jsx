@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import HeroBookingBar from './HeroBookingBar'
@@ -50,10 +51,9 @@ const FEATURES = [
 ]
 
 const LINKS = [
-  ['Rooms', '/rooms', 706],
-  ['Amenities', '#amenities', 818],
-  ['Gallery', '#gallery', 926],
-  ['About', '#about', 1024],
+  ['Rooms', '/rooms', 672],
+  ['Amenities', '#amenities', 766],
+  ['About', '#about', 856],
 ]
 
 const at = (left, top, extra) => ({ position: 'absolute', left, top, ...extra })
@@ -151,7 +151,7 @@ function HeroDesktop() {
 
         <a
           href="#home"
-          style={at(562, 24, { width: 88, height: 42 })}
+          style={at(534, 24, { width: 88, height: 42 })}
           className="flex items-center justify-center rounded-full bg-[#082442] text-[14.5px] font-semibold text-white shadow-sm"
         >
           Home
@@ -162,7 +162,7 @@ function HeroDesktop() {
               key={label}
               to={href}
               style={at(x, 34, { transform: 'translateX(-50%)' })}
-              className="text-[14.5px] font-semibold leading-[22px] text-[#0e2238] transition-colors hover:text-[#1d4e7d]"
+              className="whitespace-nowrap text-[14.5px] font-semibold leading-[22px] text-[#0e2238] transition-colors hover:text-[#1d4e7d]"
             >
               {label}
             </Link>
@@ -171,13 +171,21 @@ function HeroDesktop() {
               key={label}
               href={href}
               style={at(x, 34, { transform: 'translateX(-50%)' })}
-              className="text-[14.5px] font-semibold leading-[22px] text-[#0e2238] transition-colors hover:text-[#1d4e7d]"
+              className="whitespace-nowrap text-[14.5px] font-semibold leading-[22px] text-[#0e2238] transition-colors hover:text-[#1d4e7d]"
             >
               {label}
             </a>
           ),
         )}
 
+        <Link
+          to="/find-booking"
+          style={at(942, 22, { height: 44 })}
+          className="flex items-center gap-2 rounded-full border border-[#0a2540]/14 bg-white/95 px-4 text-[14px] font-semibold whitespace-nowrap text-[#0e2238] shadow-[0_6px_18px_rgba(8,36,66,0.06)] transition-colors hover:border-[#0a2540]/28 hover:bg-white"
+        >
+          <Search className="h-[15px] w-[15px] text-[#0a2540]" />
+          <span>Find My Booking</span>
+        </Link>
         <a
           href="#contact"
           style={at(1148, 22, { height: 44 })}

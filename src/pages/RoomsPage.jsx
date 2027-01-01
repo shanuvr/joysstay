@@ -199,7 +199,7 @@ function FiltersPanel({
 const COMMON_AMENITY_LABELS = {
   'Free Wi-Fi': 'Free Wi-Fi',
   'Individual air conditioning': 'Air conditioning',
-  'Free parking': 'Free parking',
+  'Free parking': 'Parking',
   'Private bathroom with shower': 'Hot shower',
   'Free bottled water': 'Bottled water',
   'Electric kettle': 'Kettle',
@@ -654,6 +654,12 @@ export default function RoomsPage() {
               +91 80788 82254
             </a>
             <Link
+              to="/find-booking"
+              className="hidden rounded-full border border-[#0e283e]/15 bg-white px-4 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:border-forest hover:text-forest sm:inline-flex"
+            >
+              Find My Booking
+            </Link>
+            <Link
               to="/#contact"
               className="hidden rounded-full border border-[#0e283e]/15 bg-white px-4 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:border-forest hover:text-forest sm:inline-flex"
             >
@@ -690,7 +696,7 @@ export default function RoomsPage() {
               </div>
 
               <div className="w-full shrink-0 lg:w-[56%] lg:max-w-[620px]">
-                <div className="rounded-[22px] border border-[#0e283e]/10 bg-white p-1.5 shadow-[0_14px_36px_rgba(14,40,62,0.08)]">
+                <div className="moving-border-bar rounded-[22px] bg-white p-1.5 shadow-[0_14px_36px_rgba(14,40,62,0.08)]">
                   <div className="grid grid-cols-1 divide-y divide-[#0e283e]/8 sm:grid-cols-[1fr_1fr_1.05fr] sm:divide-x sm:divide-y-0">
                     <label className="group flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#fbf9f5] sm:rounded-none sm:px-2 sm:py-2">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#edf3fa] text-[#1a4468]">

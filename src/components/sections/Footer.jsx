@@ -9,6 +9,7 @@ import {
 const QUICK_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'Rooms', to: '/rooms' },
+  { label: 'Find My Booking', to: '/find-booking' },
   { label: 'Amenities', href: '#amenities' },
   { label: 'Gallery', href: '#gallery' },
 ]

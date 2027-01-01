@@ -88,3 +88,51 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* Smooth rotating outer border beam (does not clip popovers) */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.moving-border-bar {
+  position: relative;
+  border-radius: 22px;
+}
+
+.moving-border-bar::before {
+  content: '';
+  position: absolute;
+  inset: -2.5px;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(14, 40, 62, 0.1) 0deg,
+    rgba(14, 40, 62, 0.1) 170deg,
+    #f8d36b 235deg,
+    #fff1b8 270deg,
+    #2e7ec2 315deg,
+    rgba(14, 40, 62, 0.1) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: border-beam-spin 3.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-border-bar::before {
+    animation: none;
+  }
+}
